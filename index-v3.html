@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>MEDNEX | المنظومة العالمية للهندسة الطبية الحيوية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#040d1a',
+              900: '#07162b',
+              800: '#0d2240',
+              700: '#14335c',
+            },
+            med: {
+              400: '#2dd4bf',
+              500: '#0d9488',
+              600: '#0f766e',
+              50: '#f0fdfa',
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; scroll-behavior: smooth; }
+    body.rtl { font-family: 'Cairo', sans-serif; }
+    body.ltr { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .glass-nav { background: rgba(7, 22, 43, 0.94); backdrop-filter: blur(12px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(45, 212, 191, 0); }
+    }
+    .pulse-glow { animation: pulseGlow 2.6s infinite; }
+  </style>
+</head>
+<body class="rtl bg-slate-50 text-slate-900 antialiased selection:bg-teal-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. TRANSLATIONS & LOCALIZATION (ARABIC RTL DEFAULT + ENGLISH LTR)
+    // =========================================================================
+    const I18N = {
+      ar: {
+        brand: 'MEDNEX',
+        tagline: 'نربط التكنولوجيا الطبية. ونمكّن المهندسين.',
+        heroTitle: 'معرفتك. مسارك المهني. منظومتك المتكاملة للتكنولوجيا الطبية.',
+        heroSub: 'استكشف موسوعة الأجهزة الطبية، تعلّم بمساعدة الذكاء الاصطناعي الهندسي، تواصل مع نخبة المهندسين والشركات العالمية، وابنِ مستقبلك في الهندسة الطبية الحيوية.',
+        btnExplore: 'استكشف الأجهزة الطبية',
+        btnAskAI: 'اسأل مساعد MEDNEX AI',
+        btnFindEng: 'ابحث عن مهندس طبي',
+        btnJoin: 'انضم إلى MEDNEX',
+        nav: {
+          home: 'الرئيسية',
+          database: 'قاعدة الأجهزة',
+          ai: 'مساعد الذكاء الاصطناعي',
+          engineers: 'سوق المهندسين',
+          equipmentMarket: 'سوق الأجهزة',
+          academy: 'أكاديمية MEDNEX',
+          community: 'المجتمع الهندسي',
+          emerging: 'التقنيات الناشئة',
+          studentProjects: 'مشاريع الطلبة',
+          companies: 'الشركات والموردون',
+          about: 'عن المنصة',
+          dashboard: 'لوحة التحكم'
+        },
+        langToggle: 'English',
+        searchPlaceholder: 'ابحث عن جهاز طبي، كود عطل، مهندس، أو دورة تدريبية...',
+        photoView: 'صورة الجهاز الواقعية',
+        schematicView: 'المخطط الهندسي الداخلي',
+        eduDisclaimer: 'تنبيه علمي: المواصفات المعروضة تمثل النطاقات الهندسية القياسية للأغراض التعليمية. يجب دائماً الرجوع إلى دليل الخدمة (Service Manual) الخاص بالشركة المصنعة قبل إجراء أي معايرة أو صيانة.',
+        stats: [
+          { val: '+420', label: 'جهاز طبي موثّق' },
+          { val: '+3,850', label: 'مهندس طبي معتمد' },
+          { val: '+140', label: 'شركة ومصنّع عالمي' },
+          { val: '24/7', label: 'مساعد هندسي ذكي' }
+        ]
+      },
+      en: {
+        brand: 'MEDNEX',
+        tagline: 'Connecting Medical Technology. Empowering Engineers.',
+        heroTitle: 'Your Knowledge. Your Career. Your Medical Technology Ecosystem.',
+        heroSub: 'Explore medical equipment, learn with intelligent biomedical AI, connect with global professionals, and build your future in biomedical engineering.',
+        btnExplore: 'Explore Equipment',
+        btnAskAI: 'Ask MEDNEX AI',
+        btnFindEng: 'Find an Engineer',
+        btnJoin: 'Join MEDNEX',
+        nav: {
+          home: 'Home',
+          database: 'Equipment Database',
+          ai: 'MEDNEX AI',
+          engineers: 'Engineer Marketplace',
+          equipmentMarket: 'Equipment Market',
+          academy: 'MEDNEX Academy',
+          community: 'Community',
+          emerging: 'Emerging Tech',
+          studentProjects: 'Student Projects',
+          companies: 'Companies',
+          about: 'About MEDNEX',
+          dashboard: 'Dashboard'
+        },
+        langToggle: 'العربية',
+        searchPlaceholder: 'Search medical device, error code, engineer, or course...',
+        photoView: 'Real Clinical Photo',
+        schematicView: 'Internal Engineering Schematic',
+        eduDisclaimer: 'Scientific Notice: Specifications represent standard engineering ranges for educational reference. Always consult the OEM Service Manual before performing calibration or safety-critical maintenance.',
+        stats: [
+          { val: '420+', label: 'Documented Devices' },
+          { val: '3,850+', label: 'Verified Engineers' },
+          { val: '140+', label: 'Global Manufacturers' },
+          { val: '24/7', label: 'Biomedical AI Assistant' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. COMPREHENSIVE MEDICAL EQUIPMENT DATABASE (18-SECTION ENCYCLOPEDIA)
+    // =========================================================================
+    const EQUIPMENT_DATA = [
+      {
+        id: 'mri-3t',
+        categoryAr: 'التصوير التشخيصي',
+        categoryEn: 'Diagnostic Imaging',
+        nameAr: 'جهاز الرنين المغناطيسي فائق التوصيل (1.5T / 3.0T MRI)',
+        nameEn: 'Superconducting MRI Scanner (1.5T / 3.0T)',
+        manufacturer: 'Siemens Healthineers / GE HealthCare / Philips',
+        image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'mri',
+        definitionAr: 'نظام تصوير تشخيصي متقدم غير باضع يستخدم حقولاً مغناطيسية قوية ونبضات تردد راديوي (RF) لإنتاج صور مقطعية عالية التباين للأنسجة الرخوة دون استخدام أشعة مؤينة.',
+        definitionEn: 'An advanced non-invasive diagnostic imaging modality utilizing strong static magnetic fields and radiofrequency (RF) pulses to produce high-contrast soft-tissue cross-sectional images without ionizing radiation.',
+        principleAr: 'يعتمد على ظاهرة الرنين المغناطيسي النووي (NMR) لبروتونات ذرات الهيدروجين في أنسجة الجسم. عند وضع المريض داخل مجال مغناطيسي ثابت (B0)، تصطف البروتونات ثم تُثار بنبضة تردد راديوي عند تردد لارمور (Larmor Frequency). عند إيقاف النبضة، تسترخي البروتونات (T1 و T2) باعثة إشارات تُلتقط بواسطة ملفات الاستقبال وتُحول عبر تحويل فورييه السريع (2D/3D FFT) إلى صورة.',
+        principleEn: 'Based on Nuclear Magnetic Resonance (NMR) of hydrogen protons. Within a static magnetic field (B0), protons align and are excited by an RF pulse at the Larmor frequency. During T1/T2 relaxation, emitted RF signals are captured by receiver coils and reconstructed via Fast Fourier Transform (FFT).',
+        componentsAr: ['المغناطيس فائق التوصيل (NiTi في الهيليوم السائل عند 4.2 كلفن)', 'ملفات التدرج المغناطيسي (X, Y, Z Gradient Coils)', 'ملفات الإرسال والاستقبال الترددية (RF Coils)', 'نظام التبريد المبرد بالهيليوم (Cryocooler / Cold Head)', 'غرفة العزل الترددي (قفص فاراداي - Faraday Cage)', 'وحدة معالجة الإشارات وإعادة البناء الحاسوبي'],
+        componentsEn: ['Superconducting Magnet (NbTi in Liquid Helium at 4.2 K)', 'X, Y, Z Gradient Coils & Amplifiers', 'RF Transmit/Receive Coils', 'Cryogenic Refrigeration System (Cold Head)', 'RF Shielded Room (Faraday Cage)', 'Image Reconstruction Computer'],
+        specs: [
+          { labelAr: 'شدة المجال المغناطيسي', labelEn: 'Magnetic Field Strength', val: '1.5 Tesla / 3.0 Tesla' },
+          { labelAr: 'سعة النفق (Bore Diameter)', labelEn: 'Gantry Bore Diameter', val: '60 cm – 70 cm (Wide Bore)' },
+          { labelAr: 'معدل انحدار التدرج (Slew Rate)', labelEn: 'Gradient Slew Rate', val: '120 – 200 T/m/s' },
+          { labelAr: 'تردد لارمور للهيدروجين', labelEn: 'Hydrogen Larmor Freq.', val: '63.87 MHz (1.5T) / 127.74 MHz (3.0T)' },
+          { labelAr: 'تبريد المغناطيس', labelEn: 'Magnet Cryogen', val: 'Zero-Boil-Off Liquid Helium (4.2 K)' }
+        ],
+        operatingAr: ['فحص المريض مسبقاً للتأكد من خلوه من أي معادن مغناطيسية أو منظمات ضربات قلب غير متوافقة.', 'تزويد المريض بسدادات أذن لحمايته من ضجيج ملفات التدرج (قد يتجاوز 110 dB).', 'اختيار ملف الاستقبال المناسب (Head, Spine, Knee Coil) وتحديد نقطة المرجع بالليزر.', 'ضبط بروتوكول التصوير (T1, T2, FLAIR, DWI) ومراقبة معدل الامتصاص النوعي (SAR).'],
+        operatingEn: ['Screen patient thoroughly for ferromagnetic implants or non-MR-conditional pacemakers.', 'Provide hearing protection against acoustic gradient noise (>110 dB).', 'Position dedicated RF surface coil and align laser landmark.', 'Select pulse sequence (T1, T2, FLAIR, DWI) and monitor Specific Absorption Rate (SAR).'],
+        faults: [
+          { code: 'CRYO-04', faultAr: 'ارتفاع ضغط الهيليوم أو توقف رأس التبريد (Cold Head)', causeAr: 'عطل في ضاغط الهيليوم أو انقطاع مياه التبريد المبردة (Chiller)', actionAr: 'فحص تدفق مياه الشيلر فوراً، التحقق من ضاغط الهيليوم، وإبلاغ مهندس التبريد المعتمد لتجنب فقدان الهيليوم (Quench).' },
+          { code: 'RF-SPIKE', faultAr: 'ظهور تشويش خطوط (Zipper Artifact) في الصورة', causeAr: 'تسرب ترددات راديوية خارجية بسبب تلف حشوات باب قفص فاراداي', actionAr: 'تنظيف نقاط التلامس النحاسية لباب غرفة الرنين وفحص سلامة العزل الترددي.' },
+          { code: 'GRAD-OVT', faultAr: 'ارتفاع حرارة مضخمات التدرج (Gradient Amplifier Overtemp)', causeAr: 'انسداد فلاتر الهواء أو ضعف تدفق التبريد المائي للمضخمات', actionAr: 'فحص حساسات التدفق وتنظيف مبادلات الحرارة ومراجعة سجل الأعطال.' }
+        ],
+        pmAr: ['يومي: فحص مستوى الهيليوم السائل (يجب أن يكون > 80%) ودرجة حرارة ورطوبة غرفة الفحص (18–22°C).', 'أسبوعي: إجراء معايرة جودة الصورة (SNR & Uniformity Phantom QA).', 'ربع سنوي: تنظيف فلاتر التبريد، فحص أختام باب قفص فاراداي، واختبار زر إيقاف الطوارئ (Quench Button).'],
+        pmEn: ['Daily: Check liquid helium level (>80%) and scan room temp/humidity (18–22°C).', 'Weekly: Perform SNR and image uniformity QA phantom scan.', 'Quarterly: Clean cooling filters, inspect Faraday door RF seals, and verify emergency quench circuits.'],
+        safetyAr: ['خطر القذائف المغناطيسية (Projectile Effect): يُمنع منعاً باتاً إدخال أسطوانات الأكسجين أو الأسِرّة المعدنية إلى المنطقة الرابعة (Zone IV).', 'خطر الحروق الحرارية: تجنب ملامسة كابلات الملفات لجلد المريض مباشرة أو تشكيل حلقات مغلقة.', 'في حالة الطوارئ القصوى (انحشار مريض)، يُستخدم زر إخماد المجال المغناطيسي (Magnet Quench) مع إخلاء الغرفة فوراً لتهوية غاز الهيليوم.'],
+        safetyEn: ['Projectile Hazard: Strictly prohibit ferromagnetic oxygen cylinders or stretchers inside Zone IV.', 'RF Thermal Burns: Prevent skin-to-cable contact and conductive wire loops.', 'Emergency Quench: Activate magnet quench only in life-threatening entrapment while evacuating room due to helium venting.'],
+        faqs: [
+          { qAr: 'ما الفرق الهندسي بين 1.5 تسلا و 3.0 تسلا؟', aAr: 'يوفر جهاز 3.0 تسلا ضعف نسبة الإشارة إلى الضجيج (SNR) تقريباً مما يسمح بدقة مكانية أعلى وتصوير أسرع، لكنه يزيد من معدل الامتصاص الحراري (SAR) بمقدار 4 أضعاف ويتطلب قيوداً أكثر صرامة على الغرسات المعدنية.' }
+        ],
+        relatedIds: ['ct-128', 'patient-monitor'],
+        courseId: 'course-imaging'
+      },
+      {
+        id: 'icu-ventilator',
+        categoryAr: 'دعم الحياة والعناية المركزة',
+        categoryEn: 'Life Support & ICU',
+        nameAr: 'جهاز التنفس الصناعي للعناية المركزة (ICU Mechanical Ventilator)',
+        nameEn: 'ICU Critical Care Mechanical Ventilator',
+        manufacturer: 'Dräger / Hamilton Medical / Medtronic Puritan Bennett',
+        image: 'https://images.unsplash.com/photo-1584362917165-526a968579e8?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'ventilator',
+        definitionAr: 'جهاز دعم حياة حيوي يقوم بتوليد وتنظيم تدفق الغازات الطبية (الأكسجين والهواء) بضغوط وأحجام دقيقة لدعم أو استبدال عملية التهوية الرئوية لدى المرضى ذوي الفشل التنفسي.',
+        definitionEn: 'A critical life-support medical device delivering controlled mixtures of oxygen and medical air at precise pressures, volumes, and flow rates to assist or replace spontaneous pulmonary ventilation.',
+        principleAr: 'يستقبل الجهاز الأكسجين والهواء المضغوط (بضغط 3.5–6 بار) عبر منظمات ضغط وصمامات تناسبية (Proportional Solenoid Valves) للتحكم الدقيق في التدفق ونسبة الأكسجين (FiO2). يقيس مستشعر التدفق (Flow Sensor) ومستشعر الضغط الحجم الجاري (Tidal Volume) وضغط مجرى الهواء لحظياً لتطبيق أنماط التهوية (VCV, PCV, SIMV, CPAP/PSV) مع الحفاظ على ضغط نهاية الزفير الإيجابي (PEEP).',
+        principleEn: 'Medical air and O2 (3.5–6 bar) pass through pressure regulators and proportional solenoid valves to regulate flow and FiO2. Proximal/expiratory flow and pressure transducers measure tidal volume and airway pressure in real time to control VCV, PCV, SIMV, and PEEP.',
+        componentsAr: ['خلاط الغازات الإلكتروني والصمامات التناسبية (Proportional Valves)', 'حساس الأكسجين (Galvanic O2 Cell / Paramagnetic Sensor)', 'حساس التدفق الشهيقي والزفيري (Hot-Wire / Differential Pressure Flow Sensor)', 'صمام الزفير الكهرومغناطيسي (Expiratory Valve & PEEP Control)', 'مرطب الهواء النشط وفلاتر البكتيريا والفيروسات (HEPA/HME)', 'بطارية احتياطية داخلية (تعمل لمدة 60–180 دقيقة)'],
+        componentsEn: ['Electronic Gas Blender & Proportional Valves', 'Oxygen Sensor (Galvanic / Paramagnetic)', 'Inspiratory & Expiratory Flow Sensors (Hot-Wire / Differential Pressure)', 'Active Expiratory & PEEP Control Valve', 'Heated Humidifier & Bacterial/Viral HEPA Filters', 'Internal Backup Battery (60–180 min)'],
+        specs: [
+          { labelAr: 'الحجم الجاري (Tidal Volume)', labelEn: 'Tidal Volume (Vt)', val: '20 mL – 2,000 mL (Pediatric / Adult)' },
+          { labelAr: 'نسبة الأكسجين (FiO2)', labelEn: 'Oxygen Concentration (FiO2)', val: '21% – 100% (±3%)' },
+          { labelAr: 'ضغط نهاية الزفير (PEEP)', labelEn: 'PEEP Range', val: '0 – 50 cmH2O' },
+          { labelAr: 'معدل التنفس (Respiratory Rate)', labelEn: 'Respiratory Rate', val: '1 – 120 bpm' },
+          { labelAr: 'ضغط إمداد الغازات', labelEn: 'Gas Supply Pressure', val: '280 – 600 kPa (2.8 – 6.0 bar)' }
+        ],
+        operatingAr: ['إجراء الفحص الذاتي قبل الاستخدام (Pre-Use Leak & Compliance Test) مع توصيل دائرة المريض.', 'ضبط نمط التهوية والحجم الجاري (عادة 6–8 mL/kg من الوزن المثالي) وحدود الإنذار.', 'التأكد من عمل المرطب النشط ووجود فلاتر بكتيرية على مخرج الزفير.'],
+        operatingEn: ['Execute automated Pre-Use Leak and Circuit Compliance Test prior to patient connection.', 'Set ventilation mode, tidal volume (6–8 mL/kg IBW), and high/low pressure alarms.', 'Verify active humidifier temperature and expiratory bacterial/viral filtration.'],
+        faults: [
+          { code: 'O2-CAL-ERR', faultAr: 'فشل معايرة مستشعر الأكسجين أو انحراف قراءة FiO2', causeAr: 'استنفاد الخلية الجلفانية للأكسجين (عمرها الافتراضي 12–18 شهراً)', actionAr: 'استبدال خلية الأكسجين بخلية مطابقة وإجراء معايرة نقطتين (21% و 100%).' },
+          { code: 'FLOW-SENS', faultAr: 'عدم دقة قياس حجم الزفير (Expiratory Volume Mismatch)', causeAr: 'تكثف الرطوبة أو وجود إفرازات على سلك مستشعر التدفق (Hot-Wire)', actionAr: 'استبدال حساس التدفق بآخر معقم وجاف وإعادة معايرة الصفر (Zero Calibration).' },
+          { code: 'LEAK-HIGH', faultAr: 'إنذار تسرب مرتفع في الدائرة التنفسية (High Circuit Leak)', causeAr: 'عدم إحكام توصيل أنابيب الدائرة أو تمزق غشاء صمام الزفير', actionAr: 'فحص جميع الوصلات، وعاء الترطيب، وسلامة غشاء صمام الزفير.' }
+        ],
+        pmAr: ['بين كل مريض وآخر: تعقيم صمام الزفير، استبدال الدائرة التنفسية، وإجراء اختبار التسرب.', 'كل 6 أشهر: معايرة حساسات الضغط والتدفق وفحص سعة البطارية الاحتياطية.', 'سنوياً: استبدال الفلاتر الداخلية، خلية الأكسجين، ومطاطات الصمامات (PM Kit) مع اختبار السلامة الكهربائية (IEC 60601-1).'],
+        pmEn: ['Between patients: Sterilize expiratory valve, replace breathing circuit, run leak test.', 'Every 6 months: Calibrate pressure/flow transducers and test backup battery runtime.', 'Annually: Install manufacturer PM kit (filters, O2 cell, diaphragms) and perform IEC 60601-1 safety test.'],
+        safetyAr: ['عدم فصل إنذارات الضغط العالي (High Peak Pressure) لتجنب الرضح الضغطي للرئة (Barotrauma).', 'توفير حقيبة إنعاش يدوية (Ambu Bag) بجانب كل سرير عناية مركزة تحسباً لأي انقطاع طارئ.'],
+        safetyEn: ['Never disable high airway pressure alarms to prevent ventilator-induced barotrauma.', 'Keep a manual resuscitator (Ambu bag) at every bedside for emergency backup.'],
+        faqs: [
+          { qAr: 'لماذا يتلف حساس التدفق الساخن (Hot-Wire Flow Sensor) بكثرة؟', aAr: 'لأنه يحتوي على سلك بلاتيني فائق الدقة (بقطر ميكرومتري) يُسخن كهربائياً؛ أي قطرات ماء مكثفة أو تنظيف ميكانيكي خاطئ يؤدي إلى قطعه فوراً.' }
+        ],
+        relatedIds: ['defibrillator', 'patient-monitor'],
+        courseId: 'course-icu'
+      },
+      {
+        id: 'defibrillator',
+        categoryAr: 'الطوارئ والإنعاش القلبي',
+        categoryEn: 'Emergency & Resuscitation',
+        nameAr: 'جهاز الصدمات الكهربائية المزيل للرجفان (Biphasic Defibrillator)',
+        nameEn: 'Biphasic Defibrillator / Monitor',
+        manufacturer: 'ZOLL Medical / Philips / Stryker Physio-Control',
+        image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'defib',
+        definitionAr: 'جهاز إنقاذ حياة يقوم بتفريغ شحنة كهربائية عالية الطاقة ومضبوطة زمنياً عبر عضلة القلب لإزالة الرجفان البطيني (VF) أو تسرع القلب البطيني (VT) واستعادة النظم القلبي الطبيعي.',
+        definitionEn: 'A life-saving medical device delivering a controlled high-energy electrical pulse across the myocardium to terminate ventricular fibrillation (VF) or pulseless ventricular tachycardia (VT) and restore sinus rhythm.',
+        principleAr: 'تقوم دائرة رفع الجهد (DC-DC High Voltage Step-Up Converter) بشحن مكثف عالي الجهد (High-Voltage Capacitor) بجهد يصل إلى 2000–5000 فولت. عند التفريغ، تتحكم قنطرة إلكترونية (H-Bridge IGBT Circuit) في عكس قطبية التيار في منتصف النبضة لتوليد موجة ثنائية الطور مقطوعة أسياً (Biphasic Truncated Exponential - BTE)، مما يحقق فعالية أعلى عند طاقة أقل (150–200 جول) ويقلل الضرر الحراري لعضلة القلب.',
+        principleEn: 'A DC-DC high-voltage step-up converter charges a high-voltage capacitor (up to 2–5 kV). During discharge, an IGBT H-Bridge reverses current polarity mid-pulse to deliver a Biphasic Truncated Exponential (BTE) waveform, achieving superior defibrillation efficacy at lower energies (150–200 J).',
+        componentsAr: ['مكثف تخزين الطاقة عالي الجهد (HV Energy Storage Capacitor)', 'دائرة شحن الجهد العالي (Flyback HV Charger)', 'قنطرة التفريغ ثنائية الطور (IGBT H-Bridge Switching Matrix)', 'دائرة قياس معاوقة الصدر (Transthoracic Impedance Measurement)', 'وحدة تخطيط القلب (ECG Front-End) ومحلل النظم (AED Algorithm)', 'مقابض الصدمات (Paddles) أو أقطاب اللصق (Multifunction Pads)'],
+        componentsEn: ['High-Voltage Energy Storage Capacitor', 'DC-DC Flyback HV Charging Circuit', 'IGBT H-Bridge Biphasic Switching Matrix', 'Transthoracic Impedance Sensing Circuit', 'ECG Acquisition & Rhythm Analysis Module', 'External Paddles / Multifunction Adhesive Pads'],
+        specs: [
+          { labelAr: 'شكل موجة الصدمة', labelEn: 'Waveform Type', val: 'Biphasic Truncated Exponential (BTE) / Rectilinear' },
+          { labelAr: 'نطاق الطاقة (بالجول)', labelEn: 'Energy Range', val: '1 – 200 J (or up to 360 J)' },
+          { labelAr: 'زمن الشحن إلى 200 جول', labelEn: 'Charge Time to 200 J', val: '< 5 seconds (with fresh battery)' },
+          { labelAr: 'نطاق معاوقة المريض', labelEn: 'Patient Impedance Range', val: '15 – 250 Ohms' },
+          { labelAr: 'وضع تقويم النظم المتزامن', labelEn: 'Synchronized Cardioversion', val: 'R-Wave Sync (< 60 ms delay)' }
+        ],
+        operatingAr: ['تطبيق الجل الموصل على المقابض أو تثبيت اللصقات في وضعية (Anterior-Apex).', 'تحديد الطاقة المطلوبة والضغط على زر الشحن (Charge).', 'التأكد بصرياً ولفظياً من ابتعاد جميع أفراد الطاقم الطبي عن سرير المريض قبل الضغط على زر التفريغ (Shock).'],
+        operatingEn: ['Apply conductive gel to paddles or place adhesive pads in Anterior-Apex position.', 'Select energy level and press Charge.', 'Visually and verbally confirm all personnel are clear of the bed before pressing Shock.'],
+        faults: [
+          { code: 'CHG-TIMEOUT', faultAr: 'بطء الشحن أو فشل الوصول للطاقة المطلوبة', causeAr: 'ضعف البطارية الداخلية أو تدهور سعة المكثف عالي الجهد', actionAr: 'اختبار الجهاز على التيار الكهربائي المباشر، واستبدال البطارية أو فحص دائرة الشحن.' },
+          { code: 'IMP-HIGH', faultAr: 'رسالة ارتفاع المعاوقة (High Impedance / Poor Pad Contact)', causeAr: 'جفاف الجل الموصل أو عدم التصاق الأقطاب جيداً بجلد المريض', actionAr: 'تنظيف الجلد وتجفيفه واستبدال اللصقات أو زيادة الضغط على المقابض.' }
+        ],
+        pmAr: ['يومي: إجراء اختبار التفريغ اليومي على حمل الاختبار الداخلي (50 أوم) عند طاقة 30 جول.', 'شهري: اختبار التفريغ عند الطاقة القصوى (200J/360J) باستخدام جهاز تحليل الصدمات (Defibrillator Analyzer) وقياس زمن التزامن (Sync Delay).'],
+        pmEn: ['Daily: Perform user daily test discharge into internal 50-ohm test load at 30 J.', 'Monthly: Measure delivered energy at max output (200J/360J) and R-wave sync delay using a Defibrillator Analyzer.'],
+        safetyAr: ['خطر الصعق الكهربائي القاتل: عدم تفريغ الصدمة في الهواء أو عند ملامسة أي شخص للمريض أو السرير.', 'عدم استخدام الكحول لتنظيف صدر المريض قبل الصدمة لتجنب اشتعال شرارة كهربائية.'],
+        safetyEn: ['Lethal Shock Hazard: Never discharge into open air or while personnel touch the patient/bed.', 'Never use flammable alcohol preps on chest prior to defibrillation due to fire risk.'],
+        faqs: [
+          { qAr: 'ما وظيفة حمل الاختبار 50 أوم في أجهزة فحص الصدمات؟', aAr: 'يمثل 50 أوم متوسط المقاومة الكهربائية الطبيعية لصدر الإنسان البالغ، ويُستخدم لقياس الطاقة الحقيقية المسلّمة (Delivered Energy) بدقة.' }
+        ],
+        relatedIds: ['patient-monitor', 'icu-ventilator'],
+        courseId: 'course-electronics'
+      },
+      {
+        id: 'ct-128',
+        categoryAr: 'التصوير التشخيصي',
+        categoryEn: 'Diagnostic Imaging',
+        nameAr: 'جهاز التصوير المقطعي المحوسب متعدد الشرائح (128-Slice CT Scanner)',
+        nameEn: '128-Slice Multi-Detector CT Scanner',
+        manufacturer: 'GE HealthCare / Siemens Healthineers / Canon Medical',
+        image: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'ct',
+        definitionAr: 'نظام تصوير إشعاعي مقطعي يدور فيه أنبوب الأشعة السينية ومصفوفة الكواشف الرقمية بسرعة عالية حول المريض لإنتاج صور ثلاثية الأبعاد عالية الدقة للعظام والأوعية الدموية والأعضاء الداخلية.',
+        definitionEn: 'A rotational X-ray imaging system where an X-ray tube and multi-row detector array spin rapidly around the patient to reconstruct high-resolution 3D anatomical volumes.',
+        principleAr: 'تُنتج الأشعة السينية بجهد أنبوبي (80–140 kVp) وتمر عبر جسم المريض حيث تُمتص بدرجات متفاوتة حسب كثافة الأنسجة (مقياس هاونسفيلد - Hounsfield Units). تستقبل كواشف الحالة الصلبة (Solid-State Scintillator Detectors) الأشعة النافذة وتنقل البيانات عبر حلقة الانزلاق (Slip Ring) لإعادة بناء الصور بخوارزميات (Filtered Back Projection / Iterative Reconstruction).',
+        principleEn: 'X-rays generated at 80–140 kVp attenuate through tissues according to Hounsfield Units (HU). Solid-state detectors capture transmitted photons and transfer data via a slip ring for Filtered Back Projection or Iterative Reconstruction.',
+        componentsAr: ['أنبوب الأشعة السينية عالي السعة الحرارية (High-Heat-Capacity X-Ray Tube)', 'مولد الجهد العالي الدوار (On-Board High Frequency HV Generator)', 'حلقة الانزلاق الكهربائية والبيانية (Power & Optical Slip Ring)', 'مصفوفة الكواشف متعددة الصفوف (Multi-Row Solid-State Detector Array)', 'محدد الحزمة الإشعاعية (Collimator) ومرشح التشكيل (Bowtie Filter)'],
+        componentsEn: ['High-Heat-Capacity X-Ray Tube (MHU)', 'Rotating High-Frequency HV Generator', 'Power & Optical Data Slip Ring', 'Multi-Row Solid-State Detector Array', 'Beam Collimator & Bowtie Filter'],
+        specs: [
+          { labelAr: 'عدد الشرائح في الدورة', labelEn: 'Slices per Rotation', val: '64 / 128 Slices' },
+          { labelAr: 'زمن دوران القنطرة (Gantry)', labelEn: 'Gantry Rotation Time', val: '0.28 – 0.50 seconds' },
+          { labelAr: 'جهد الأنبوب (Tube Voltage)', labelEn: 'Tube Voltage (kVp)', val: '80, 100, 120, 140 kVp' },
+          { labelAr: 'السعة الحرارية للأنبوب', labelEn: 'Tube Heat Capacity', val: '5.0 – 8.0 MHU' }
+        ],
+        operatingAr: ['إجراء إحماء الأنبوب (Tube Warm-up) ومعايرة الهواء (Air Calibration) صباح كل يوم.', 'تحديد بروتوكول الفحص وضبط تعديل الجرعة التلقائي (Automatic Exposure Control - AEC).'],
+        operatingEn: ['Perform daily X-ray tube warm-up and air calibration.', 'Select scan protocol and enable Automatic Exposure Control (AEC).'],
+        faults: [
+          { code: 'RING-ART', faultAr: 'ظهور دوائر متحدة المركز (Ring Artifact) في الصورة', causeAr: 'انحراف معايرة أحد عناصر الكاشف (Detector Channel Gain Drift)', actionAr: 'إعادة إجراء معايرة الهواء (Air Calibration) أو فحص قناة الكاشف المتأثرة.' },
+          { code: 'TUBE-ARC', faultAr: 'حدوث تفريغ شراري داخل أنبوب الأشعة (Tube Arcing)', causeAr: 'تقدم عمر الأنبوب أو وجود فقاعات غازية دقيقة داخل الغلاف الزجاجي/المعدني', actionAr: 'إجراء عملية تكييف الأنبوب (Tube Conditioning) ومراقبة استقرار تيار الفتيل.' }
+        ],
+        pmAr: ['يومي: معايرة أرقام هاونسفيلد للماء (Water Phantom HU = 0 ± 4 HU).', 'ربع سنوي: تنظيف فلاتر التبريد، فحص فرش الكربون في حلقة الانزلاق (Slip Ring)، ومعايرة ليزر التمركز.'],
+        pmEn: ['Daily: Verify Water Phantom CT number accuracy (0 ± 4 HU).', 'Quarterly: Clean cooling filters, inspect slip-ring brushes, and verify gantry laser alignment.'],
+        safetyAr: ['الالتزام بمبدأ ALARA لتقليل الجرعة الإشعاعية للمريض والطاقم، والتأكد من إغلاق الأبواب المبطنة بالرصاص.'],
+        safetyEn: ['Enforce ALARA radiation dose principles and verify lead-lined room door interlocks.'],
+        faqs: [
+          { qAr: 'ما وظيفة حلقة الانزلاق (Slip Ring) في أجهزة CT الحديثة؟', aAr: 'تسمح بدوران القنطرة بشكل مستمر (Helical/Spiral CT) دون تشابك الكابلات الكهربائية أو كابلات نقل البيانات.' }
+        ],
+        relatedIds: ['mri-3t', 'patient-monitor'],
+        courseId: 'course-imaging'
+      },
+      {
+        id: 'patient-monitor',
+        categoryAr: 'مراقبة المرضى',
+        categoryEn: 'Patient Monitoring',
+        nameAr: 'جهاز مراقبة العلامات الحيوية متعدد المعاملات (Multiparameter Monitor)',
+        nameEn: 'Multiparameter ICU Patient Monitor',
+        manufacturer: 'Philips IntelliVue / Mindray / GE CARESCAPE',
+        image: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'monitor',
+        definitionAr: 'نظام مراقبة سريري مستمر يقيس ويعرض المعاملات الفسيولوجية الحيوية للمريض لحظياً بما يشمل تخطيط القلب (ECG)، تشبع الأكسجين (SpO2)، ضغط الدم غير الباضع والباضع (NIBP/IBP)، ومعدل التنفس ودرجة الحرارة.',
+        definitionEn: 'A continuous clinical monitoring system acquiring and displaying real-time physiological waveforms and numerics including ECG, SpO2, NIBP/IBP, respiration, and temperature.',
+        principleAr: 'تُلتقط الإشارات الحيوية الضعيفة (بالميكروفولت في ECG) وتُضخم عبر مضخمات تفاضلية عالية المعاوقة (Instrumentation Amplifiers) مع رفض عالٍ للتداخل المشترك (CMRR > 100 dB) ومرشحات تمرير النطاق. يقيس SpO2 امتصاص الضوء الأحمر (660 nm) وتحت الأحمر (940 nm) عبر الشعيرات الدموية النابضة.',
+        principleEn: 'Microvolt ECG signals are amplified via high-CMRR (>100 dB) instrumentation amplifiers and bandpass filters. SpO2 uses dual-wavelength photoplethysmography (660 nm red and 940 nm infrared) to calculate arterial oxygen saturation.',
+        componentsAr: ['وحدة تضخيم وعزل تخطيط القلب (Isolated ECG Front-End)', 'وحدة قياس التأكسج النبضي (SpO2 Optical Module)', 'مضخة وصمامات قياس ضغط الدم غير الباضع (Oscillometric NIBP Module)', 'شاشة عرض عالية التباين وبطارية ليثيوم احتياطية'],
+        componentsEn: ['Galvanically Isolated ECG Front-End', 'Dual-Wavelength SpO2 Optical Module', 'Oscillometric NIBP Pump & Solenoid Valve Assembly', 'High-Contrast Display & Lithium-Ion Battery'],
+        specs: [
+          { labelAr: 'قنوات تخطيط القلب', labelEn: 'ECG Leads', val: '3 / 5 / 12-Lead with Pacemaker Detection' },
+          { labelAr: 'نطاق ودقة SpO2', labelEn: 'SpO2 Range & Accuracy', val: '0% – 100% (±2% between 70–100%)' },
+          { labelAr: 'طريقة قياس NIBP', labelEn: 'NIBP Method', val: 'Oscillometric (Adult / Pediatric / Neonate)' },
+          { labelAr: 'العزل الكهربائي للمريض', labelEn: 'Patient Isolation', val: 'Type CF Defibrillation-Proof (4 kV)' }
+        ],
+        operatingAr: ['اختيار فئة المريض الصحيحة (بالغ / طفل / حديث ولادة) لضبط ضغط نفخ الكفة وحدود الإنذار.', 'تنظيف الجلد قبل وضع أقطاب ECG لتقليل مقاومة التلامس.'],
+        operatingEn: ['Select correct patient category (Adult/Pediatric/Neonate) to set cuff inflation limits.', 'Prep skin before applying ECG electrodes to minimize skin-electrode impedance.'],
+        faults: [
+          { code: 'NIBP-LEAK', faultAr: 'فشل قياس ضغط الدم أو استغراق وقت طويل للنفخ', causeAr: 'تسرب هواء في الكفة (Cuff) أو الخرطوم أو الصمام الداخلي', actionAr: 'إجراء اختبار التسرب الهوائي من قائمة الخدمة واستبدال الكفة أو الخرطوم التالف.' },
+          { code: 'ECG-NOISE', faultAr: 'تشويش تردد الشبكة الكهربائية (50/60 Hz) على موجة ECG', causeAr: 'جفاف جل الأقطاب أو تفعيل فلتر الشبكة بشكل غير صحيح أو تلف كابل المريض', actionAr: 'فحص استمرارية أسلاك الكابل وتفعيل فلتر 50Hz Notch Filter.' }
+        ],
+        pmAr: ['نصف سنوي: محاكاة إشارات ECG و SpO2 و NIBP باستخدام جهاز محاكاة العلامات الحيوية (Patient Simulator) واختبار تيار التسرب الأرضي والهيكلي.'],
+        pmEn: ['Semi-annually: Verify ECG, SpO2, and NIBP accuracy using a Patient Simulator and perform IEC 60601-1 electrical leakage testing.'],
+        safetyAr: ['التأكد من توافق الكابلات مع الحماية من صدمات مزيل الرجفان (Defibrillator-Proof) عند الاستخدام في غرف الطوارئ والعمليات.'],
+        safetyEn: ['Ensure all patient cables are defibrillator-proof rated when used in ER or OR environments.'],
+        faqs: [
+          { qAr: 'لماذا يُعد اختيار وضع حديثي الولادة (Neonate Mode) حرجاً في NIBP؟', aAr: 'لأن ضغط النفخ الابتدائي في وضع البالغين (160–180 mmHg) قد يسبب إصابات وعائية خطيرة لحديثي الولادة الذين يتطلبون ضغطاً ابتدائياً منخفضاً (70–90 mmHg).' }
+        ],
+        relatedIds: ['defibrillator', 'infusion-pump'],
+        courseId: 'course-electronics'
+      },
+      {
+        id: 'infusion-pump',
+        categoryAr: 'الأجهزة الجراحية والحقن',
+        categoryEn: 'Surgical & Infusion Systems',
+        nameAr: 'مضخة الحقن الوريدي الحجمية الذكية (Smart Volumetric Infusion Pump)',
+        nameEn: 'Smart Volumetric Infusion Pump',
+        manufacturer: 'B. Braun / BD Alaris / Fresenius Kabi',
+        image: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'pump',
+        definitionAr: 'جهاز طبي دقيق يُستخدم لضخ السوائل والأدوية والمحاليل الوريدية إلى الجهاز الدوري للمريض بمعدلات تدفق وأحجام مبرمجة بدقة عالية مع أنظمة أمان متقدمة.',
+        definitionEn: 'A precision medical device delivering intravenous fluids, medications, and nutrients into a patient’s circulatory system at accurately programmed flow rates and volumes.',
+        principleAr: 'تستخدم المضخة آلية التمعج الخطي (Linear Peristaltic Mechanism) حيث تضغط أصابع ميكانيكية متتالية يقودها محرك خطوي (Stepper Motor) على أنبوب المحلول لدفع السائل بدقة، بينما يراقب مستشعر فقاعات الهواء بالموجات فوق الصوتية (Ultrasonic Air-in-Line Sensor) ومستشعر الضغط (Occlusion Sensor) سلامة الضخ.',
+        principleEn: 'A stepper-motor-driven linear peristaltic finger mechanism compresses IV tubing sequentially to propel fluid accurately, while an ultrasonic air-in-line detector and strain-gauge occlusion pressure sensor ensure infusion safety.',
+        componentsAr: ['محرك خطوي عالي الدقة وآلية التمعج الخطي (Linear Peristaltic Mechanism)', 'مستشعر فقاعات الهواء بالموجات فوق الصوتية (Ultrasonic Air Sensor)', 'مستشعر ضغط الانسداد (Downstream/Upstream Occlusion Sensor)', 'نظام الكشف البصري للقطرات (Drop Sensor)', 'مكتبة الأدوية الذكية (Drug Error Reduction System - DERS)'],
+        componentsEn: ['Precision Stepper Motor & Linear Peristaltic Drive', 'Ultrasonic Air-in-Line Detector', 'Strain-Gauge Occlusion Pressure Sensor', 'Optical Drop Sensor', 'Smart Drug Error Reduction System (DERS)'],
+        specs: [
+          { labelAr: 'نطاق معدل التدفق', labelEn: 'Flow Rate Range', val: '0.1 – 1,200 mL/h' },
+          { labelAr: 'دقة معدل التدفق', labelEn: 'Flow Rate Accuracy', val: '±5% (with validated IV sets)' },
+          { labelAr: 'حساسية كشف فقاعات الهواء', labelEn: 'Air Bubble Detection', val: '≥ 50 µL single bubble' },
+          { labelAr: 'مستويات إنذار الانسداد', labelEn: 'Occlusion Alarm Thresholds', val: '100 – 900 mmHg (Selectable)' }
+        ],
+        operatingAr: ['استخدام طقم المحاليل الوريدية (IV Set) المعتمد والمطابق لمعايرة المضخة فقط.', 'إفراغ أنبوب المحلول تماماً من الهواء قبل تركيبه داخل مسار المضخة.'],
+        operatingEn: ['Use only manufacturer-validated IV administration sets calibrated for the pump.', 'Prime IV tubing completely to remove all air bubbles prior to loading.'],
+        faults: [
+          { code: 'OCCL-DOWN', faultAr: 'إنذار انسداد في مسار المريض (Downstream Occlusion)', causeAr: 'انثناء أنبوب المحلول، إغلاق المشبك، أو انسداد القسطرة الوريدية', actionAr: 'فحص مسار الأنبوب والقسطرة الوريدية والتأكد من فتح المشابك.' },
+          { code: 'AIR-LINE', faultAr: 'إنذار وجود هواء في الأنبوب (Air-in-Line Alarm)', causeAr: 'وجود فقاعات هواء أو عدم جلوس الأنبوب بإحكام داخل حساس الموجات فوق الصوتية', actionAr: 'إخراج الأنبوب، تفريغ الهواء، وتنظيف تجويف الحساس فوق الصوتي من أي ترسبات.' }
+        ],
+        pmAr: ['سنوياً: اختبار دقة معدل التدفق (Flow Rate Verification)، قياس ضغط إطلاق إنذار الانسداد (Occlusion Pressure Test)، واختبار حساس الهواء.'],
+        pmEn: ['Annually: Perform gravimetric/analyzer flow rate verification, occlusion pressure threshold test, and air-in-line sensor check.'],
+        safetyAr: ['التأكد من عمل مشبك منع التدفق الحر (Anti-Free-Flow Clamp) عند فتح باب المضخة لتجنب جرعة زائدة قاتلة.'],
+        safetyEn: ['Verify mechanical Anti-Free-Flow clamp engagement whenever the pump door is opened to prevent accidental bolus overdose.'],
+        faqs: [
+          { qAr: 'لماذا تختلف دقة المضخة عند استخدام أنابيب محاليل من شركات غير معتمدة؟', aAr: 'تعتمد المضخات التمعجية على مرونة وقطر أنبوب السيليكون/PVC بدقة أجزاء من المليمتر؛ أي اختلاف في سماكة الجدار يغيّر الحجم المدفوع في كل دورة.' }
+        ],
+        relatedIds: ['patient-monitor', 'icu-ventilator'],
+        courseId: 'course-maintenance'
+      }
+    ];
+
+    // =========================================================================
+    // 3. EMERGING MEDICAL TECHNOLOGIES (R&D CONCEPTS WITH CLEAR SCIENTIFIC FRAMING)
+    // =========================================================================
+    const EMERGING_TECH = [
+      {
+        id: 'smart-capsule',
+        titleAr: 'الكبسولة الطبية الذكية للمناظير',
+        titleEn: 'Smart Endoscopic Capsule',
+        statusAr: 'نموذج بحثي متقدم – قيد التطوير الهندسي',
+        statusEn: 'R&D Concept – Pre-Clinical Engineering',
+        image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=900&q=80',
+        summaryAr: 'تطوير الجيل القادم من كبسولات التنظير اللاسلكية عبر دمج مستشعرات حيوية متعددة (الحرارة الموضعية، الضغط داخل اللمعة، ودرجة الحموضة pH) مع التصوير البصري عالي الدقة لدراسة تطبيقات الجهاز الهضمي والأبحاث التخصصية المستقبلية.',
+        summaryEn: 'Next-generation wireless capsule endoscopy concept integrating miniature CMOS imaging with proposed local temperature, intraluminal pressure, and pH telemetry for gastrointestinal and exploratory specialty research.',
+        distinctionAr: 'تمييز علمي: التنظير بالكبسولة البصرية للجهاز الهضمي (VCE) تقنية سريرية معتمدة حالياً، بينما يمثل دمج مصفوفات الاستشعار الحيوي المتعددة وتوسيع التطبيقات لتشمل تخصصات بحثية مثل أمراض النساء مفهوماً هندسياً تجريبياً يتطلب التحقق السريري والتنظيمي.',
+        distinctionEn: 'Scientific Distinction: Optical GI capsule endoscopy is clinically established; multi-modal biometric sensing arrays and exploratory gynecological research applications represent experimental concepts requiring clinical validation.',
+        challengesAr: ['تصغير مصدر الطاقة (Micro-Battery / Wireless Power Transfer) داخل حجم 11×26 مم.', 'تحديد الموقع المكاني ثلاثي الأبعاد بدقة (3D Localization) داخل الجسم.', 'التوافق الحيوي الكامل ومقاومة الأحماض والإنزيمات دون تسرب.'],
+        challengesEn: ['Micro-battery energy density vs. 11×26 mm capsule footprint.', 'Sub-centimeter 3D indoor anatomical localization.', 'Hermetic biocompatible encapsulation against harsh biochemical environments.']
+      },
+      {
+        id: 'smart-xray-brace',
+        titleAr: 'الجبيرة الطبية الذكية بتقنية التصوير والمراقبة',
+        titleEn: 'Smart X-Ray & Sensor Orthopedic Brace',
+        statusAr: 'مفهوم هندسي تجريبي – غير متاح تجارياً',
+        statusEn: 'Experimental Concept – Not Commercially Validated',
+        image: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80',
+        summaryAr: 'تصميم جبيرة تقويمية ذكية مدمجة بمستشعرات فسيولوجية موضعية (الحرارة، التورم/الضغط، المؤشرات الحيوية) مع دراسة دمج كاشف تصوير رقمي منخفض الجرعة لمراقبة التئام الكسور العظمية لاسلكياً.',
+        summaryEn: 'Conceptual smart orthopedic brace combining localized physiological sensors (temperature, swelling pressure) with a proposed low-dose digital radiographic detector arrangement for wireless bone-healing monitoring.',
+        distinctionAr: 'تنويه هندسي: لا يُعد هذا النظام منتجاً تجارياً معتمداً حالياً؛ إذ يواجه دمج مصدر أشعة سينية مصغر (Micro-X-ray Source) مع كاشف مسطح داخل جبيرة محمولة تحديات فيزيائية صارمة تتعلق بالوقاية من الإشعاع.',
+        distinctionEn: 'Engineering Notice: Not a validated commercial device. Integrating miniature X-ray sources into wearable braces faces stringent radiation shielding, collimation, and regulatory safety barriers.',
+        challengesAr: ['الوقاية من الإشعاع المتشتت (Scatter Radiation Shielding) في بيئة خارج المستشفى.', 'توفير مصدر جهد عالٍ مصغر وآمن لتوليد فوتونات الأشعة السينية.', 'تصميم مواد جبيرة نافذة للأشعة (Radiolucent Composites) وخفيفة الوزن.'],
+        challengesEn: ['Scatter radiation shielding outside controlled radiology rooms.', 'Miniaturized safe high-voltage generation for X-ray emission.', 'Lightweight radiolucent structural polymer design.']
+      },
+      {
+        id: 'smart-mri-incubator',
+        titleAr: 'الحاضنة المغناطيسية الذكية لحديثي الولادة (MRI-Compatible Incubator)',
+        titleEn: 'Smart MRI-Compatible Neonatal Incubator',
+        statusAr: 'هندسة طبية متخصصة عالية الدقة',
+        statusEn: 'Specialized High-Precision Biomedical System',
+        image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=900&q=80',
+        summaryAr: 'منظومة عناية مركزة متكاملة لحديثي الولادة (الخدّج) مصممة بالكامل من مواد غير مغناطيسية (Non-Ferromagnetic) مع عزل صوتي وحراري ومراقبة حيوية بالألياف البصرية لتصوير الرنين المغناطيسي دون نقل الرضيع.',
+        summaryEn: 'Integrated neonatal intensive care transport and imaging incubator engineered entirely from non-ferromagnetic materials with fiber-optic vital sign telemetry and acoustic attenuation for safe in-bore MRI scanning.',
+        distinctionAr: 'تحذير سلامة حرج: يُمنع منعاً باتاً إدخال حاضنات الأطفال التقليدية إلى غرفة الرنين المغناطيسي لاحتوائها على محركات ومكونات حديدية تشكل خطراً قاتلاً. يتطلب هذا النظام هندسة متوافقة تماماً (MR-Conditional) ومعتمدة.',
+        distinctionEn: 'Critical Safety Warning: Conventional neonatal incubators must NEVER enter an MRI room due to lethal ferromagnetic projectile hazards. Requires specialized MR-Conditional engineering and regulatory clearance.',
+        challengesAr: ['استبدال جميع المحركات والسخانات المعدنية بأنظمة هوائية أو كهرضغطية (Piezoelectric) غير مغناطيسية.', 'منع تداخل الترددات الراديوية (RF Artifacts) الناتج عن دوائر التحكم في الحرارة والرطوبة.', 'استخدام حساسات SpO2 و ECG قائمة على الألياف البصرية لمنع الحروق الحرارية.'],
+        challengesEn: ['Replacing ferromagnetic motors/heaters with non-magnetic piezoelectric or pneumatic systems.', 'Eliminating RF noise artifacts from thermal/humidity control electronics.', 'Fiber-optic ECG/SpO2 sensing to prevent RF-induced thermal burns.']
+      }
+    ];
+
+    
+    // =========================================================================
+    // 3B. STUDENT GRADUATION PROJECTS (مشاريع الطلبة)
+    // =========================================================================
+    const STUDENT_PROJECTS = [
+      {
+        id: 'sp-capsule',
+        badgeAr: 'مشروع تخرج – هندسة طبية حيوية',
+        badgeEn: 'Graduation Project – Biomedical Engineering',
+        titleAr: 'كبسولة المنظار العلوي والسفلي الذكية (متعددة المقاييس الحيوية)',
+        titleEn: 'Smart Upper & Lower GI Endoscopic Capsule (Multi-Biometric)',
+        teamAr: 'فريق طلبة الهندسة الطبية الحيوية – دفعة 2026',
+        teamEn: 'Biomedical Engineering Students Team – Class of 2026',
+        image: 'https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'capsule',
+        overviewAr: 'كبسولة طبية ذكية مصغرة قابلة للبلع والتتبع اللاسلكي، مصممة لتصوير حركة الأمعاء والجهاز الهضمي العلوي والسفلي بدقة عالية، مع قياس درجة الحرارة الداخلية والضغط والمقاييس الحيوية لحظياً، وقابلة للتكييف البحثي في تطبيقات أمراض النساء والولادة.',
+        overviewEn: 'A miniaturized wireless smart endoscopic capsule engineered for high-resolution upper and lower GI motility imaging, real-time internal temperature, pressure, and biometric telemetry, with exploratory research adaptability for obstetrics and gynecology.',
+        featuresAr: [
+          'تصوير بصري مزدوج الاتجاه عالي الدقة لتتبع حركة الأمعاء والانقباضات الدودية (Peristalsis).',
+          'مستشعر حرارة رقمي فائق الدقة (±0.05°C) ومستشعر ضغط داخل اللمعة (Intraluminal Pressure).',
+          'وحدة قياس المقاييس الحيوية الموضعية (pH والمؤشرات الفسيولوجية للأنسجة).',
+          'إمكانية التوظيف البحثي في مجالات أمراض النساء والولادة (التنظير المجهري غير الباضع ومراقبة البيئة الحيوية).'
+        ],
+        featuresEn: [
+          'Dual-direction micro-CMOS optical imaging to track gastrointestinal peristalsis and motility.',
+          'High-precision digital temperature sensor (±0.05°C) and intraluminal pressure transducer.',
+          'Localized biometric sensing module (pH and tissue physiological parameters).',
+          'Adaptable research architecture for non-invasive obstetrics & gynecology diagnostics.'
+        ],
+        specs: [
+          { labelAr: 'الأبعاد الهندسية', labelEn: 'Dimensions', val: '11 mm × 26 mm (Biocompatible Shell)' },
+          { labelAr: 'المستشعرات المدمجة', labelEn: 'Integrated Sensors', val: 'CMOS Camera + Temp + Pressure + Biometrics' },
+          { labelAr: 'البث اللاسلكي', labelEn: 'Wireless Telemetry', val: 'Low-Power Medical Band RF (MICS 402–405 MHz)' },
+          { labelAr: 'نطاق التطبيق', labelEn: 'Application Scope', val: 'Upper/Lower GI & OB/GYN Research' }
+        ],
+        noteAr: 'ملاحظة علمية: يجمع المشروع بين تقنية الكبسولة البصرية المعتمدة سريرياً وبين منظومة استشعار حيوي موسعة ومقترحة للأبحاث التخصصية في الجهاز الهضمي وأمراض النساء.',
+        noteEn: 'Scientific Note: Combines clinically established optical capsule endoscopy with an expanded multi-biometric telemetry module proposed for GI and OB/GYN research.'
+      },
+      {
+        id: 'sp-xray-brace',
+        badgeAr: 'مشروع تخرج – الأجهزة الطبية والتصوير',
+        badgeEn: 'Graduation Project – Medical Devices & Imaging',
+        titleAr: 'الجبيرة الطبية الذكية لقياس المقاييس الحيوية والمدمجة بشريحة تصوير X-Ray',
+        titleEn: 'Smart Biometric Orthopedic Brace with Integrated X-Ray Imaging Chip',
+        teamAr: 'فريق طلبة الهندسة الطبية الحيوية – دفعة 2026',
+        teamEn: 'Biomedical Engineering Students Team – Class of 2026',
+        image: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'brace',
+        overviewAr: 'جبيرة طبية تقويمية ذكية تجمع بين التثبيت الميكانيكي للكسور، والمراقبة المستمرة للمقاييس الحيوية الموضعية (الحرارة، التورم، التروية الدموية)، مع دمج شريحة كاشف تصوير رقمي بالأشعة السينية (X-Ray Sensor Chip) لمتابعة التئام العظام بدقة.',
+        overviewEn: 'An intelligent orthopedic stabilization brace uniting mechanical fracture support, continuous local biometric monitoring (temperature, swelling pressure, perfusion), and an integrated digital X-ray detector chip to track bone healing.',
+        featuresAr: [
+          'مراقبة لحظية للمقاييس الحيوية تحت الجبيرة (حرارة الجلد، ضغط التورم لمنع متلازمة الحيز، وتشبع الأكسجين الموضعي).',
+          'شريحة كاشف تصوير رقمي مسطح نافذة للأشعة (Radiolucent Flat-Panel X-Ray Chip) لتقييم التحام الكسر دون إزالة الجبيرة.',
+          'تطبيق ذكي يرسل تنبيهات فورية للطبيب والمريض في حال وجود التهاب أو ضغط وعائي خطير.',
+          'هيكل بوليمري خفيف الوزن وجيد التهوية مقاوم للرطوبة.'
+        ],
+        featuresEn: [
+          'Real-time sub-cast biometric telemetry (skin temperature, swelling pressure to prevent compartment syndrome, local SpO2).',
+          'Integrated flat-panel digital X-ray detector chip enabling bone union assessment without cast removal.',
+          'Mobile telemetry alerts notifying physicians of localized inflammation or vascular compression.',
+          'Lightweight, ventilated, radiolucent medical polymer frame.'
+        ],
+        specs: [
+          { labelAr: 'المقاييس الحيوية', labelEn: 'Biometric Telemetry', val: 'Temp + Pressure + Local Perfusion (SpO2)' },
+          { labelAr: 'شريحة التصوير', labelEn: 'Imaging Chip', val: 'Low-Dose Digital X-Ray CMOS Detector Array' },
+          { labelAr: 'الاتصال ونقل البيانات', labelEn: 'Connectivity', val: 'BLE 5.2 + Encrypted Cloud Sync' },
+          { labelAr: 'مادة الهيكل', labelEn: 'Structural Material', val: 'Radiolucent Carbon-Polymer Composite' }
+        ],
+        noteAr: 'ملاحظة هندسية: النموذج مصمم للعمل مع مصادر أشعة منخفضة الجرعة وتحت إشراف طبي كامل لضمان السلامة الإشعاعية.',
+        noteEn: 'Engineering Note: Designed to operate with controlled low-dose radiographic exposure under clinical supervision for radiation safety.'
+      },
+      {
+        id: 'sp-mri-incubator',
+        badgeAr: 'مشروع تخرج – العناية المركزة لحديثي الولادة',
+        badgeEn: 'Graduation Project – Neonatal Intensive Care',
+        titleAr: 'حاضنة الأطفال النموذجية الذكية المدمجة بالتصوير المغناطيسي والمقاييس الحيوية غير الباضعة',
+        titleEn: 'Smart MRI-Integrated Neonatal Incubator with Non-Invasive Biometrics',
+        teamAr: 'فريق طلبة الهندسة الطبية الحيوية – دفعة 2026',
+        teamEn: 'Biomedical Engineering Students Team – Class of 2026',
+        image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80',
+        schematicType: 'incubator',
+        overviewAr: 'حاضنة أطفال حديثي الولادة (خدّج) ذكية متوافقة مغناطيسياً ومصممة للدمج الآمن مع جهاز التصوير بالرنين المغناطيسي (MRI)، ومزودة بمنظومة مقاييس حيوية متكاملة تعمل بالكامل بدون وخز إبر أو سحب عينات دم.',
+        overviewEn: 'An MR-compatible smart neonatal incubator engineered for seamless integration with MRI scanners, featuring a complete non-invasive biometric monitoring suite operating with zero needle pricks or blood sampling.',
+        featuresAr: [
+          'قياس المقاييس الحيوية للأطفال دون وخز إبر أو سحب دم (تشبع الأكسجين، البيليروبين عبر الجلد، الهيموغلوبين البصري، ومعدل النبض والتنفس).',
+          'تصميم متوافق مع البيئة المغناطيسية (Non-Ferromagnetic Materials) مع عزل صوتي وحراري لحماية الرضيع داخل نفق MRI.',
+          'تحكم ذكي مغلق الحلقة في درجة الحرارة والرطوبة وتركيز الأكسجين داخل الحاضنة.',
+          'حساسات ألياف بصرية (Fiber-Optic Sensors) تمنع أي تداخل كهرومغناطيسي أو حرارة ناتجة عن الترددات الراديوية.'
+        ],
+        featuresEn: [
+          '100% needle-free, bloodless neonatal biometrics (SpO2, transcutaneous bilirubin, optical hemoglobin, HR & respiration).',
+          'Non-ferromagnetic MR-compatible architecture with acoustic and thermal shielding for safe MRI scanning.',
+          'Closed-loop PID control of incubator temperature, relative humidity, and FiO2.',
+          'Fiber-optic vital sign sensors preventing RF-induced heating or image artifacts.'
+        ],
+        specs: [
+          { labelAr: 'القياسات غير الباضعة', labelEn: 'Non-Invasive Biometrics', val: 'Optical Hb + TcB Bilirubin + SpO2 + ECG' },
+          { labelAr: 'التوافق المغناطيسي', labelEn: 'MRI Compatibility', val: 'Non-Ferromagnetic / Fiber-Optic Telemetry' },
+          { labelAr: 'التحكم البيئي', labelEn: 'Environmental Control', val: 'Temp 32–39°C | Humidity 40–95%' },
+          { labelAr: 'العزل الصوتي للرضيع', labelEn: 'Acoustic Attenuation', val: 'Active + Passive Noise Reduction (-35 dB)' }
+        ],
+        noteAr: 'تحذير سلامة: يتطلب التشغيل داخل غرفة الرنين المغناطيسي تصنيع كافة المكونات من مواد غير مغناطيسية معتمدة واختبارها وفق معايير السلامة المغناطيسية.',
+        noteEn: 'Safety Warning: In-bore MRI operation requires certified non-ferromagnetic construction and strict MR-conditional validation.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. ENGINEERS, EQUIPMENT MARKETPLACE, ACADEMY, COMPANIES & COMMUNITY DATA
+    // =========================================================================
+    const ENGINEERS_DATA = [
+      {
+        id: 'eng-1',
+        nameAr: 'م. طارق المنصوري',
+        nameEn: 'Eng. Tariq Al-Mansouri',
+        levelAr: 'مهندس استشاري أول (Specialist)',
+        levelEn: 'Specialist Biomedical Engineer',
+        countryAr: 'ليبيا – طرابلس',
+        countryEn: 'Libya – Tripoli',
+        univAr: 'جامعة طرابلس – هندسة طبية حيوية',
+        univEn: 'University of Tripoli – Biomedical Engineering',
+        specAr: 'أنظمة التصوير الطبي (MRI & CT)',
+        specEn: 'Diagnostic Imaging (MRI & CT)',
+        rating: 4.9,
+        reviewsCount: 48,
+        hourlyRate: '$65 / ساعة',
+        available: true,
+        skills: ['MRI Cryogenics', 'CT Calibration', 'IEC 60601-1', 'PACS/DICOM'],
+        servicesAr: ['فحص وقبول الأجهزة (Acceptance Testing)', 'استشارات فنية للمستشفيات', 'صيانة وقائية متقدمة'],
+        servicesEn: ['Acceptance Testing', 'Hospital Technical Consultation', 'Advanced Preventive Maintenance']
+      },
+      {
+        id: 'eng-2',
+        nameAr: 'م. سارة العبدلي',
+        nameEn: 'Eng. Sara Al-Abdali',
+        levelAr: 'مهندسة طبية محترفة (Professional)',
+        levelEn: 'Professional Biomedical Engineer',
+        countryAr: 'الإمارات – دبي',
+        countryEn: 'UAE – Dubai',
+        univAr: 'جامعة خليفة – الهندسة الطبية الحيوية',
+        univEn: 'Khalifa University – Biomedical Engineering',
+        specAr: 'أجهزة العناية المركزة والتنفس الصناعي',
+        specEn: 'ICU & Life Support Systems',
+        rating: 4.8,
+        reviewsCount: 34,
+        hourlyRate: '$55 / ساعة',
+        available: true,
+        skills: ['ICU Ventilators', 'Defibrillators', 'Patient Monitors', 'ISO 13485'],
+        servicesAr: ['معايرة أجهزة العناية المركزة', 'تدريب الطواقم الطبية', 'توثيق الصيانة الفنية'],
+        servicesEn: ['ICU Equipment Calibration', 'Clinical Staff Training', 'Maintenance Documentation']
+      },
+      {
+        id: 'eng-3',
+        nameAr: 'م. عمر الشريف',
+        nameEn: 'Eng. Omar Al-Sharif',
+        levelAr: 'مهندس مبتدئ معتمد (Junior Engineer)',
+        levelEn: 'Junior Biomedical Engineer',
+        countryAr: 'مصر – القاهرة',
+        countryEn: 'Egypt – Cairo',
+        univAr: 'جامعة القاهرة – هندسة النظم الطبية',
+        univEn: 'Cairo University – Biomedical Systems',
+        specAr: 'أجهزة المختبرات ومضخات الحقن',
+        specEn: 'Laboratory & Infusion Systems',
+        rating: 4.7,
+        reviewsCount: 15,
+        hourlyRate: '$25 / ساعة',
+        available: true,
+        skills: ['Infusion Pumps', 'Centrifuges', 'Hematology Analyzers', 'Arduino/Embedded'],
+        servicesAr: ['فحص مبدئي للأجهزة', 'إعداد سجلات الجرد الطبي (CMMS)', 'صيانة وقائية تحت الإشراف'],
+        servicesEn: ['Initial Equipment Inspection', 'CMMS Inventory Setup', 'Supervised Preventive Maintenance']
+      },
+      {
+        id: 'eng-4',
+        nameAr: 'ليان الحسن',
+        nameEn: 'Layan Al-Hassan',
+        levelAr: 'طالبة هندسة طبية (Student)',
+        levelEn: 'Biomedical Engineering Student',
+        countryAr: 'الأردن – عمّان',
+        countryEn: 'Jordan – Amman',
+        univAr: 'الجامعة الأردنية – الهندسة الطبية',
+        univEn: 'University of Jordan – Biomedical Eng.',
+        specAr: 'الإلكترونيات الطبية ومعالجة الإشارات الحيوية',
+        specEn: 'Medical Electronics & Biosignals',
+        rating: 4.9,
+        reviewsCount: 9,
+        hourlyRate: '$15 / ساعة',
+        available: true,
+        skills: ['ECG Circuit Design', 'MATLAB', 'Python Biosignals', 'Technical Translation'],
+        servicesAr: ['توثيق فني وترجمة كتيبات الخدمة', 'مساعدة بحثية ومحاكاة إشارات'],
+        servicesEn: ['Technical Documentation', 'Biosignal Simulation & Research Assistance']
+      }
+    ];
+
+    const MARKETPLACE_PRODUCTS = [
+      {
+        id: 'prod-1',
+        nameAr: 'جهاز تحليل الصدمات الكهربائية والسلامة الكهربائية Fluke Biomedical',
+        nameEn: 'Defibrillator & Electrical Safety Analyzer System',
+        categoryAr: 'أدوات الصيانة والمعايرة',
+        categoryEn: 'Maintenance & Calibration Tools',
+        conditionAr: 'جديد – معتمد NIST',
+        conditionEn: 'New – NIST Traceable',
+        manufacturer: 'Fluke Biomedical',
+        supplierAr: 'شركة التقنية الطبية المتقدمة (دبي / بنغازي)',
+        supplierEn: 'Advanced MedTech Supply (Dubai / Benghazi)',
+        price: '$6,450',
+        warrantyAr: 'ضمان مصنعي لمدة سنتين مع شهادة معايرة',
+        warrantyEn: '2-Year OEM Warranty + Calibration Certificate',
+        image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'prod-2',
+        nameAr: 'حساس تدفق هواء أصلي لأجهزة التنفس الصناعي Dräger Evita',
+        nameEn: 'OEM Hot-Wire Flow Sensor for Dräger Evita Ventilators',
+        categoryAr: 'قطع غيار أصلية',
+        categoryEn: 'Original Spare Parts',
+        conditionAr: 'جديد – عبوة معقمة',
+        conditionEn: 'New – Sealed OEM',
+        manufacturer: 'Dräger Medical',
+        supplierAr: 'مؤسسة الشفاء للتجهيزات الطبية',
+        supplierEn: 'Al-Shifa Medical Equipment Co.',
+        price: '$290',
+        warrantyAr: 'ضمان 6 أشهر ضد عيوب التصنيع',
+        warrantyEn: '6-Month Manufacturing Warranty',
+        image: 'https://images.unsplash.com/photo-1584362917165-526a968579e8?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'prod-3',
+        nameAr: 'جهاز مراقبة العلامات الحيوية 12 بوصة (ECG, SpO2, NIBP, Temp)',
+        nameEn: '12-Inch Multiparameter Patient Monitor (5-Para)',
+        categoryAr: 'أجهزة طبية جديدة',
+        categoryEn: 'New Medical Equipment',
+        conditionAr: 'جديد – CE & FDA',
+        conditionEn: 'New – CE & FDA Cleared',
+        manufacturer: 'Mindray Medical',
+        supplierAr: 'المجموعة المتوسطية للتكنولوجيا الطبية',
+        supplierEn: 'Mediterranean MedTech Group',
+        price: '$1,850',
+        warrantyAr: 'ضمان شامل لمدة 24 شهراً + تركيب وتدريب',
+        warrantyEn: '24-Month Comprehensive Warranty + Installation',
+        image: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'prod-4',
+        nameAr: 'برنامج إدارة صيانة الأجهزة الطبية للمستشفيات (MEDNEX CMMS Pro)',
+        nameEn: 'Hospital Biomedical CMMS & Asset Tracking Software',
+        categoryAr: 'برمجيات الأجهزة الطبية',
+        categoryEn: 'Medical Equipment Software',
+        conditionAr: 'رخصة سحابية سنوية',
+        conditionEn: 'Annual Cloud License',
+        manufacturer: 'MEDNEX Systems',
+        supplierAr: 'MEDNEX Enterprise Solutions',
+        price: '$950 / سنة',
+        warrantyAr: 'دعم فني 24/7 وتحديثات مستمرة',
+        warrantyEn: '24/7 Support & Continuous Updates',
+        image: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    const ACADEMY_COURSES = [
+      {
+        id: 'course-icu',
+        titleAr: 'أساسيات وصيانة أجهزة التنفس الصناعي للعناية المركزة',
+        titleEn: 'ICU Mechanical Ventilators: Principles & Preventive Maintenance',
+        levelAr: 'متوسط',
+        levelEn: 'Intermediate',
+        duration: '14 ساعة تدريبية',
+        instructorAr: 'م. سارة العبدلي',
+        priceAr: 'مجاني للطلاب',
+        isFree: true,
+        progress: 65,
+        quiz: {
+          questionAr: 'ما هو الغرض الأساسي من الحفاظ على ضغط نهاية الزفير الإيجابي (PEEP) في جهاز التنفس الصناعي؟',
+          optionsAr: [
+            'منع انخماص الحويصلات الهوائية (Alveolar Collapse) في نهاية الزفير وتحسين الأكسجة',
+            'زيادة سرعة شحن بطارية الجهاز الاحتياطية',
+            'تقليل استهلاك الأكسجين في خلية القياس الجلفانية'
+          ],
+          correctIdx: 0
+        }
+      },
+      {
+        id: 'course-imaging',
+        titleAr: 'فيزياء وهندسة التصوير بالرنين المغناطيسي (MRI) والأشعة المقطعية (CT)',
+        titleEn: 'MRI & CT Imaging Physics and System Architecture',
+        levelAr: 'متقدم',
+        levelEn: 'Advanced',
+        duration: '22 ساعة تدريبية',
+        instructorAr: 'م. طارق المنصوري',
+        priceAr: '$49',
+        isFree: false,
+        progress: 30,
+        quiz: {
+          questionAr: 'ماذا يحدث عند تفعيل زر إخماد المجال المغناطيسي (Magnet Quench) في جهاز MRI فائق التوصيل؟',
+          optionsAr: [
+            'يتبخر الهيليوم السائل بسرعة وتفقد الملفات فائقة التوصيل مجالها المغناطيسي',
+            'تزداد شدة المجال المغناطيسي إلى الضعف',
+            'يتم تنظيف فلاتر الهواء تلقائياً'
+          ],
+          correctIdx: 0
+        }
+      },
+      {
+        id: 'course-electronics',
+        titleAr: 'الإلكترونيات الطبية الحيوية ومعالجة إشارات ECG و SpO2',
+        titleEn: 'Biomedical Electronics & ECG/SpO2 Signal Acquisition',
+        levelAr: 'مبتدئ',
+        levelEn: 'Beginner',
+        duration: '10 ساعات تدريبية',
+        instructorAr: 'د. كريم بن علي',
+        priceAr: 'مجاني بالكامل',
+        isFree: true,
+        progress: 100,
+        quiz: {
+          questionAr: 'لماذا نستخدم مضخماً تفاضلياً ذا نسبة رفض تداخل مشترك عالية (High CMRR) في دوائر ECG؟',
+          optionsAr: [
+            'لإلغاء ضجيج التردد الكهربائي (50/60 Hz) الملتقط عبر جسم الإنسان وتكبير إشارة القلب الضعيفة فقط',
+            'لرفع جهد التغذية إلى 2000 فولت',
+            'لتحويل الإشارة الضوئية إلى نبضة ميكانيكية'
+          ],
+          correctIdx: 0
+        }
+      }
+    ];
+
+    const COMPANIES_DATA = [
+      {
+        id: 'comp-1',
+        name: 'Al-Medina BioMed Systems',
+        countryAr: 'ليبيا – بنغازي وطرابلس',
+        countryEn: 'Libya – Benghazi & Tripoli',
+        plan: 'Enterprise',
+        verified: true,
+        specialtyAr: 'توريد وصيانة أجهزة التصوير التشخيصي والعناية المركزة وتجهيز المستشفيات',
+        specialtyEn: 'Supply & maintenance of diagnostic imaging, ICU life support, and turnkey hospital projects',
+        productsCount: 48,
+        openJobs: 3
+      },
+      {
+        id: 'comp-2',
+        name: 'NileTech Medical Calibration Lab',
+        countryAr: 'مصر – القاهرة',
+        countryEn: 'Egypt – Cairo',
+        plan: 'Professional',
+        verified: true,
+        specialtyAr: 'مختبر معايرة معتمد ISO/IEC 17025 لأجهزة القياس الطبي والسلامة الكهربائية',
+        specialtyEn: 'ISO/IEC 17025 accredited biomedical calibration and electrical safety testing laboratory',
+        productsCount: 19,
+        openJobs: 2
+      },
+      {
+        id: 'comp-3',
+        name: 'Gulf HealthTech Innovations',
+        countryAr: 'الإمارات – دبي',
+        countryEn: 'UAE – Dubai',
+        plan: 'Enterprise',
+        verified: true,
+        specialtyAr: 'حلول المستشفيات الذكية، أنظمة PACS، وقطع غيار أجهزة الأشعة والمختبرات',
+        specialtyEn: 'Smart hospital solutions, PACS integration, and radiology/laboratory spare parts',
+        productsCount: 74,
+        openJobs: 5
+      }
+    ];
+
+    // =========================================================================
+    // 5. RESILIENT DEVICE IMAGE & TECHNICAL SVG SCHEMATIC COMPONENTS
+    // =========================================================================
+    function DeviceImage({ src, alt, className = "w-full h-56 object-cover" }) {
+      const [failed, setFailed] = useState(false);
+
+      if (failed || !src) {
+        return (
+          <div className={`${className} bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 flex flex-col items-center justify-center text-white p-4 text-center`}>
+            <svg className="w-12 h-12 text-teal-400 mb-2 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+            <span className="text-xs font-semibold text-teal-200 line-clamp-2">{alt}</span>
+          </div>
+        );
+      }
+
+      return (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className={className}
+        />
+      );
+    }
+
+    function TechnicalSchematic({ type, lang }) {
+      const isAr = lang === 'ar';
+      if (type === 'capsule') {
+        return (
+          <svg viewBox="0 0 640 260" className="w-full h-60 bg-navy-950 rounded-xl border border-teal-500/30 p-3">
+            <text x="320" y="32" fill="#2dd4bf" fontSize="13" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'البنية الداخلية لكبسولة المنظار والمقاييس الحيوية (Smart GI & OB/GYN Capsule)' : 'Smart Multi-Biometric Endoscopic Capsule Architecture'}
+            </text>
+            <rect x="110" y="75" width="420" height="120" rx="60" fill="#0d2240" stroke="#2dd4bf" strokeWidth="2.5" />
+            <path d="M170 75 A60 60 0 0 0 170 195" fill="#14335c" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="150" cy="135" r="22" fill="#07162b" stroke="#38bdf8" strokeWidth="2" />
+            <text x="150" y="139" fill="#7dd3fc" fontSize="9" fontWeight="bold" textAnchor="middle">CMOS</text>
+            <rect x="205" y="98" width="95" height="74" rx="8" fill="#14335c" stroke="#f59e0b" />
+            <text x="252" y="128" fill="#fcd34d" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'حساسات حيوية' : 'Bio-Sensors'}</text>
+            <text x="252" y="146" fill="#e2e8f0" fontSize="9" textAnchor="middle">Temp / Press / pH</text>
+            <rect x="315" y="98" width="90" height="74" rx="8" fill="#14335c" stroke="#2dd4bf" />
+            <text x="360" y="128" fill="#5eead4" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'معالج وبطارية' : 'MCU & Cell'}</text>
+            <text x="360" y="146" fill="#cbd5e1" fontSize="9" textAnchor="middle">Silver-Oxide</text>
+            <rect x="420" y="105" width="75" height="60" rx="12" fill="#07162b" stroke="#38bdf8" />
+            <text x="457" y="138" fill="#7dd3fc" fontSize="10" fontWeight="bold" textAnchor="middle">RF 403MHz</text>
+            <text x="320" y="232" fill="#94a3b8" fontSize="10" textAnchor="middle">
+              {isAr ? 'غلاف متوافق حيوياً (11×26 مم) لبث حركة الأمعاء والمؤشرات الحيوية لاسلكياً' : 'Biocompatible 11x26mm Shell with Wireless Telemetry'}
+            </text>
+          </svg>
+        );
+      }
+      if (type === 'brace') {
+        return (
+          <svg viewBox="0 0 640 260" className="w-full h-60 bg-navy-950 rounded-xl border border-teal-500/30 p-3">
+            <text x="320" y="32" fill="#2dd4bf" fontSize="13" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'مخطط الجبيرة الطبية الذكية وشريحة التصوير X-Ray المدمجة' : 'Smart Orthopedic Brace & Integrated X-Ray Detector Chip'}
+            </text>
+            <rect x="80" y="68" width="480" height="130" rx="16" fill="#0d2240" stroke="#38bdf8" strokeWidth="2" />
+            <rect x="110" y="92" width="135" height="82" rx="10" fill="#14335c" stroke="#2dd4bf" />
+            <text x="177" y="126" fill="#5eead4" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'حساسات موضعية' : 'Local Biometrics'}</text>
+            <text x="177" y="145" fill="#e2e8f0" fontSize="9" textAnchor="middle">Temp + Swelling + SpO2</text>
+            <rect x="265" y="85" width="150" height="96" rx="10" fill="#14335c" stroke="#f59e0b" strokeWidth="2" />
+            <text x="340" y="124" fill="#fcd34d" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'شريحة كاشف X-Ray' : 'Digital X-Ray Chip'}</text>
+            <text x="340" y="144" fill="#cbd5e1" fontSize="9" textAnchor="middle">Radiolucent CMOS Array</text>
+            <rect x="435" y="92" width="105" height="82" rx="10" fill="#07162b" stroke="#38bdf8" />
+            <text x="487" y="126" fill="#7dd3fc" fontSize="10" fontWeight="bold" textAnchor="middle">BLE 5.2</text>
+            <text x="487" y="145" fill="#cbd5e1" fontSize="9" textAnchor="middle">{isAr ? 'بث للطبيب' : 'Clinical App'}</text>
+            <text x="320" y="232" fill="#94a3b8" fontSize="10" textAnchor="middle">
+              {isAr ? 'هيكل بوليمري نافذ للأشعة لمراقبة التئام الكسور ومنع متلازمة الحيز' : 'Radiolucent Polymer Frame for Bone Healing & Compartment Monitoring'}
+            </text>
+          </svg>
+        );
+      }
+      if (type === 'incubator') {
+        return (
+          <svg viewBox="0 0 640 260" className="w-full h-60 bg-navy-950 rounded-xl border border-teal-500/30 p-3">
+            <text x="320" y="32" fill="#2dd4bf" fontSize="13" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'الحاضنة المغناطيسية الذكية لحديثي الولادة (بدون وخز إبر)' : 'Smart MR-Compatible Neonatal Incubator (Needle-Free Biometrics)'}
+            </text>
+            <rect x="70" y="65" width="500" height="135" rx="18" fill="#0d2240" stroke="#2dd4bf" strokeWidth="2" />
+            <rect x="95" y="90" width="145" height="85" rx="10" fill="#14335c" stroke="#38bdf8" />
+            <text x="167" y="124" fill="#7dd3fc" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'نفق الرنين MRI' : 'MRI Bore Interface'}</text>
+            <text x="167" y="144" fill="#e2e8f0" fontSize="9" textAnchor="middle">Non-Ferromagnetic</text>
+            <rect x="255" y="90" width="160" height="85" rx="10" fill="#14335c" stroke="#f59e0b" />
+            <text x="335" y="124" fill="#fcd34d" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'مقاييس بدون وخز إبر' : 'Bloodless Biometrics'}</text>
+            <text x="335" y="144" fill="#e2e8f0" fontSize="9" textAnchor="middle">Optical Hb / TcB / SpO2</text>
+            <rect x="430" y="90" width="120" height="85" rx="10" fill="#07162b" stroke="#2dd4bf" />
+            <text x="490" y="124" fill="#5eead4" fontSize="10" fontWeight="bold" textAnchor="middle">{isAr ? 'تحكم بيئي PID' : 'Closed-Loop PID'}</text>
+            <text x="490" y="144" fill="#cbd5e1" fontSize="9" textAnchor="middle">Temp / Humidity / O2</text>
+            <text x="320" y="232" fill="#94a3b8" fontSize="10" textAnchor="middle">
+              {isAr ? 'حساسات ألياف بصرية معزولة تماماً لحماية الخدّج داخل بيئة الرنين المغناطيسي' : 'Fiber-Optic Telemetry & Acoustic Shielding for Neonatal MRI Safety'}
+            </text>
+          </svg>
+        );
+      }
+
+      if (type === 'mri') {
+        return (
+          <svg viewBox="0 0 640 280" className="w-full h-64 bg-navy-950 rounded-xl border border-teal-500/30 p-3">
+            <rect x="20" y="20" width="600" height="240" rx="12" fill="none" stroke="#1e3a5f" strokeDasharray="6 4" />
+            <text x="320" y="42" fill="#2dd4bf" fontSize="13" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'البنية الهندسية الداخلية لجهاز الرنين المغناطيسي (MRI Architecture)' : 'Superconducting MRI Internal Cross-Section'}
+            </text>
+            <rect x="80" y="65" width="480" height="165" rx="18" fill="#0d2240" stroke="#38bdf8" strokeWidth="2" />
+            <rect x="110" y="85" width="420" height="125" rx="12" fill="#07162b" stroke="#2dd4bf" strokeWidth="1.5" />
+            <rect x="140" y="105" width="360" height="85" rx="8" fill="#14335c" stroke="#f59e0b" strokeDasharray="4 3" />
+            <rect x="40" y="135" width="560" height="26" rx="6" fill="#e2e8f0" />
+            <text x="320" y="152" fill="#07162b" fontSize="11" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'نفق المريض (Bore 70cm) + طاولة الفحص + ملفات RF' : 'Patient Bore (70cm) + RF Receiver Coils'}
+            </text>
+            <text x="320" y="79" fill="#7dd3fc" fontSize="10" textAnchor="middle">
+              {isAr ? 'وعاء الهيليوم السائل (4.2 K) + المغناطيس فائق التوصيل (B0)' : 'Liquid Helium Cryostat (4.2 K) + Superconducting Magnet (B0)'}
+            </text>
+            <text x="320" y="100" fill="#5eead4" fontSize="10" textAnchor="middle">
+              {isAr ? 'ملفات التدرج المغناطيسي (X, Y, Z Gradient Coils)' : 'X, Y, Z Gradient Coils'}
+            </text>
+            <text x="320" y="246" fill="#94a3b8" fontSize="10" textAnchor="middle">
+              {isAr ? 'غرفة معزولة ترددياً (قفص فاراداي - Faraday Shielding)' : 'RF Shielded Room (Faraday Cage)'}
+            </text>
+          </svg>
+        );
+      }
+      if (type === 'ventilator') {
+        return (
+          <svg viewBox="0 0 640 280" className="w-full h-64 bg-navy-950 rounded-xl border border-teal-500/30 p-3">
+            <text x="320" y="32" fill="#2dd4bf" fontSize="13" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'المخطط الهوائي والإلكتروني لجهاز التنفس الصناعي (Pneumatic Circuit)' : 'ICU Ventilator Pneumatic & Control Block Diagram'}
+            </text>
+            <rect x="30" y="60" width="110" height="45" rx="8" fill="#0d2240" stroke="#38bdf8" />
+            <text x="85" y="87" fill="#fff" fontSize="11" textAnchor="middle">O2 (3.5-6 bar)</text>
+            <rect x="30" y="140" width="110" height="45" rx="8" fill="#0d2240" stroke="#38bdf8" />
+            <text x="85" y="167" fill="#fff" fontSize="11" textAnchor="middle">Air (3.5-6 bar)</text>
+            <line x1="140" y1="82" x2="210" y2="115" stroke="#2dd4bf" strokeWidth="2.5" />
+            <line x1="140" y1="162" x2="210" y2="130" stroke="#2dd4bf" strokeWidth="2.5" />
+            <rect x="210" y="90" width="140" height="65" rx="10" fill="#14335c" stroke="#2dd4bf" strokeWidth="2" />
+            <text x="280" y="118" fill="#fff" fontSize="11" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'خلاط الغازات + الصمامات التناسبية' : 'Proportional Gas Blender'}
+            </text>
+            <text x="280" y="136" fill="#5eead4" fontSize="10" textAnchor="middle">FiO2: 21% - 100%</text>
+            <line x1="350" y1="122" x2="430" y2="122" stroke="#2dd4bf" strokeWidth="2.5" />
+            <rect x="430" y="85" width="175" height="75" rx="10" fill="#0d2240" stroke="#f59e0b" strokeWidth="2" />
+            <text x="517" y="116" fill="#fcd34d" fontSize="11" fontWeight="bold" textAnchor="middle">
+              {isAr ? 'رئة المريض + حساس التدفق' : 'Patient Circuit & Flow Sensor'}
+            </text>
+            <text x="517" y="136" fill="#cbd5e1" fontSize="10" textAnchor="middle">Vt / Pressure / PEEP Feedback</text>
+            <path d="M517 160 L517 215 L280 215 L280 155" fill="none" stroke="#94a3b8" strokeDasharray="5 4" strokeWidth="2" />
+            <text x="400" y="233" fill="#94a3b8" fontSize="10" textAnchor="middle">
+              {isAr ? 'مسار الزفير + فلتر HEPA + صمام PEEP الإلكتروني' : 'Expiratory Limb + HEPA Filter + Active PEEP Valve'}
+            </text>
+          </svg>
+        );
+      }
+      return (
+        <svg viewBox="0 0 640 280" className="w-full h-64 bg-navy-950 rounded-xl border border-teal-500/30 p-3">
+          <text x="320" y="34" fill="#2dd4bf" fontSize="13" fontWeight="bold" textAnchor="middle">
+            {isAr ? 'مخطط المعالجة الإلكترونية والعزل الطبي (IEC 60601-1 Architecture)' : 'Biomedical Signal Acquisition & Isolated Front-End'}
+          </text>
+          <rect x="35" y="95" width="130" height="75" rx="10" fill="#0d2240" stroke="#38bdf8" strokeWidth="2" />
+          <text x="100" y="128" fill="#fff" fontSize="11" fontWeight="bold" textAnchor="middle">
+            {isAr ? 'المستشعرات الحيوية' : 'Patient Sensors'}
+          </text>
+          <text x="100" y="148" fill="#7dd3fc" fontSize="10" textAnchor="middle">Transducers / Leads</text>
+          <line x1="165" y1="132" x2="225" y2="132" stroke="#2dd4bf" strokeWidth="2.5" />
+          <rect x="225" y="85" width="165" height="95" rx="10" fill="#14335c" stroke="#f59e0b" strokeWidth="2" />
+          <text x="307" y="122" fill="#fcd34d" fontSize="11" fontWeight="bold" textAnchor="middle">
+            {isAr ? 'حاجز العزل الجلفاني' : 'Galvanic Isolation Barrier'}
+          </text>
+          <text x="307" y="144" fill="#e2e8f0" fontSize="10" textAnchor="middle">Type CF / 4kV Protection</text>
+          <line x1="390" y1="132" x2="450" y2="132" stroke="#2dd4bf" strokeWidth="2.5" />
+          <rect x="450" y="95" width="155" height="75" rx="10" fill="#0d2240" stroke="#2dd4bf" strokeWidth="2" />
+          <text x="527" y="128" fill="#fff" fontSize="11" fontWeight="bold" textAnchor="middle">
+            {isAr ? 'المعالج الرقمي DSP' : 'DSP & Control Unit'}
+          </text>
+          <text x="527" y="148" fill="#5eead4" fontSize="10" textAnchor="middle">ADC + Filtering + Display</text>
+        </svg>
+      );
+    }
+
+    // =========================================================================
+    // 6. MAIN MEDNEX APPLICATION
+    // =========================================================================
+    function MednexApp() {
+      const [lang, setLang] = useState('ar');
+      const [activePage, setActivePage] = useState('home');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      // Equipment Database States
+      const [selectedCategory, setSelectedCategory] = useState('ALL');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedDevice, setSelectedDevice] = useState(null);
+      const [deviceVisualMode, setDeviceVisualMode] = useState('photo'); // 'photo' | 'schematic'
+
+      // AI Assistant States
+      const [aiLevel, setAiLevel] = useState('intermediate');
+      const [aiInput, setAiInput] = useState('');
+      const [aiContextDevice, setAiContextDevice] = useState('');
+      const [aiMessages, setAiMessages] = useState([
+        {
+          role: 'assistant',
+          textAr: 'مرحباً بك في مساعد MEDNEX AI للهندسة الطبية الحيوية. أنا هنا لمساعدتك في فهم مبادئ عمل الأجهزة الطبية، تحليل رموز الأعطال الموثقة، شرح الدوائر الإلكترونية، وإعداد خطط الصيانة الوقائية وفق معايير السلامة الهندسية. كيف يمكنني مساعدتك اليوم؟',
+          textEn: 'Welcome to MEDNEX AI Biomedical Assistant. I can help explain medical device working principles, interpret documented error codes, analyze biomedical circuits, and structure preventive maintenance plans safely. How can I assist you today?'
+        }
+      ]);
+
+      // Marketplace & Booking States
+      const [engSpecFilter, setEngSpecFilter] = useState('ALL');
+      const [bookingModalEng, setBookingModalEng] = useState(null);
+      const [bookingsList, setBookingsList] = useState([
+        { id: 'BK-104', engName: 'م. طارق المنصوري', service: 'فحص وقبول جهاز MRI 1.5T', date: '2026-12-04', status: 'مؤكد' }
+      ]);
+      const [bookingForm, setBookingForm] = useState({ service: '', date: '2026-12-10', notes: '' });
+
+      // Equipment Market Quote Modal
+      const [quoteProduct, setQuoteProduct] = useState(null);
+      const [quoteSentToast, setQuoteSentToast] = useState('');
+
+      // Academy States
+      const [activeQuizCourse, setActiveQuizCourse] = useState(null);
+      const [selectedQuizOption, setSelectedQuizOption] = useState(null);
+      const [quizResult, setQuizResult] = useState(null);
+      const [earnedCerts, setEarnedCerts] = useState(['الإلكترونيات الطبية الحيوية ومعالجة إشارات ECG و SpO2']);
+
+      // Community States
+      const [posts, setPosts] = useState([
+        {
+          id: 'p-1',
+          authorAr: 'م. طارق المنصوري',
+          roleAr: 'مهندس تصوير طبي أول',
+          categoryAr: 'تحليل الأعطال',
+          titleAr: 'تجربتي في تشخيص تشويش Zipper Artifact في جهاز رنين مغناطيسي 1.5 تسلا',
+          bodyAr: 'واجهنا مؤخراً خطوط تداخل ترددي متكررة في صور T2. بعد فحص كابلات الملفات، تبيّن وجود أكسدة في نقاط التلامس النحاسية لباب قفص فاراداي. تنظيف الحشوات النحاسية بمذيب مخصص أعاد نقاء الصورة بنسبة 100%.',
+          likes: 34,
+          comments: 11,
+          timeAr: 'منذ ساعتين'
+        },
+        {
+          id: 'p-2',
+          authorAr: 'م. سارة العبدلي',
+          roleAr: 'مهندسة عناية مركزة',
+          categoryAr: 'الصيانة الوقائية',
+          titleAr: 'قائمة التحقق السريعة لمعايرة أجهزة الصدمات الكهربائية ثنائية الطور (Biphasic)',
+          bodyAr: 'عند إجراء اختبار التفريغ الشهري على حمل 50 أوم، تأكد دائماً من تسجيل زمن الشحن إلى 200 جول (يجب أن يكون أقل من 5 ثوانٍ) وفحص دقة التزامن مع موجة R-Wave.',
+          likes: 27,
+          comments: 7,
+          timeAr: 'منذ 5 ساعات'
+        }
+      ]);
+      const [newPostTitle, setNewPostTitle] = useState('');
+      const [newPostBody, setNewPostBody] = useState('');
+
+      // Emerging Tech Innovation Submission
+      const [innovationTitle, setInnovationTitle] = useState('');
+      const [innovationDesc, setInnovationDesc] = useState('');
+      const [innovationSubmitted, setInnovationSubmitted] = useState(false);
+
+      // User Role & Dashboard State
+      const [userRole, setUserRole] = useState('engineer'); // 'student' | 'engineer' | 'company' | 'researcher' | 'admin'
+
+      const t = I18N[lang];
+      const isAr = lang === 'ar';
+
+      useEffect(() => {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+        document.body.className = `${isAr ? 'rtl' : 'ltr'} bg-slate-50 text-slate-900 antialiased selection:bg-teal-500 selection:text-white`;
+      }, [lang, isAr]);
+
+      const categories = useMemo(() => {
+        const set = new Set(EQUIPMENT_DATA.map(d => isAr ? d.categoryAr : d.categoryEn));
+        return ['ALL', ...Array.from(set)];
+      }, [isAr]);
+
+      const filteredEquipment = useMemo(() => {
+        return EQUIPMENT_DATA.filter(dev => {
+          const catMatch = selectedCategory === 'ALL' || (isAr ? dev.categoryAr : dev.categoryEn) === selectedCategory;
+          const q = searchQuery.trim().toLowerCase();
+          const textMatch = !q ||
+            dev.nameAr.toLowerCase().includes(q) ||
+            dev.nameEn.toLowerCase().includes(q) ||
+            dev.manufacturer.toLowerCase().includes(q) ||
+            dev.faults.some(f => f.code.toLowerCase().includes(q) || f.faultAr.toLowerCase().includes(q));
+          return catMatch && textMatch;
+        });
+      }, [selectedCategory, searchQuery, isAr]);
+
+      // Intelligent Biomedical AI Response Engine (Scientifically Grounded)
+      const handleSendAI = (customPrompt) => {
+        const promptText = (customPrompt || aiInput).trim();
+        if (!promptText) return;
+
+        const userMsg = { role: 'user', textAr: promptText, textEn: promptText };
+        const q = promptText.toLowerCase();
+
+        let replyAr = '';
+        let replyEn = '';
+
+        if (q.includes('mri') || q.includes('رنين') || q.includes('quench') || q.includes('هيليوم')) {
+          replyAr = `🔬 **التحليل الهندسي (مستوى: ${aiLevel === 'beginner' ? 'مبتدئ' : aiLevel === 'intermediate' ? 'متوسط' : 'متقدم'}):**\n\n` +
+            `1. **المبدأ الفيزيائي:** يعتمد الرنين المغناطيسي على إثارة بروتونات الهيدروجين داخل مجال مغناطيسي ثابت (1.5T أو 3.0T) بواسطة نبضات تردد راديوي (RF) عند تردد لارمور (63.87 MHz عند 1.5T).\n` +
+            `2. **المراقبة الوقائية:** يجب مراقبة مستوى الهيليوم السائل يومياً (> 80%) وضغط وعاء التبريد وعمل رأس التبريد (Cold Head) لتفادي ظاهرة فقدان التوصيلية الفائقة (Quench).\n` +
+            `⚠️ **تنبيه سلامة حرج:** يُمنع إدخال أي مواد مغناطيسية حديدية إلى غرفة الفحص (Zone IV)، ويجب الرجوع لدليل الشركة المصنعة قبل أي تدخل في دائرة التبريد.`;
+          replyEn = `🔬 **Biomedical Engineering Analysis (${aiLevel}):**\n1. **Physics:** MRI excites hydrogen protons in a static magnetic field (1.5T/3.0T) at the Larmor frequency.\n2. **Cryogenics:** Maintain liquid helium >80% and verify cold-head chiller flow daily to prevent magnet quench.\n⚠️ **Safety:** Strictly prohibit ferromagnetic objects inside Zone IV and follow OEM service manuals.`;
+        } else if (q.includes('ventilator') || q.includes('تنفس') || q.includes('peep') || q.includes('fio2')) {
+          replyAr = `🫁 **تحليل جهاز التنفس الصناعي (ICU Ventilator):**\n\n` +
+            `• **التحكم في التدفق:** تعمل الصمامات التناسبية (Proportional Valves) على مزج الأكسجين والهواء الطبي بدقة لتحقيق نسبة FiO2 المطلوبة (21%–100%).\n` +
+            `• **أكثر الأعطال شيوعاً:** انحراف قراءة الأكسجين بسبب انتهاء عمر الخلية الجلفانية (O2 Cell) أو أخطاء قياس الحجم نتيجة تكثف الرطوبة على سلك حساس التدفق (Hot-Wire Flow Sensor).\n` +
+            `✅ **الإجراء الهندسي الموصى به:** إجراء اختبار التسرب والمطاوعة (Leak & Compliance Test) قبل توصيل المريض، ومعايرة حساس التدفق بعد تعقيمه وتجفيفه بالكامل.`;
+          replyEn = `🫁 **ICU Ventilator Analysis:**\n• Proportional solenoid valves regulate O2/air mixing for FiO2 (21–100%).\n• Common faults include depleted galvanic O2 cells and moisture condensation on hot-wire flow sensors.\n✅ Always execute pre-use leak and compliance verification before patient connection.`;
+        } else if (q.includes('defib') || q.includes('صدمات') || q.includes('رجفان') || q.includes('ecg')) {
+          replyAr = `⚡ **تحليل أجهزة الصدمات وتخطيط القلب (Defibrillator & ECG):**\n\n` +
+            `• **الموجة ثنائية الطور (Biphasic BTE):** تستخدم قنطرة IGBT لعكس قطبية التفريغ في منتصف النبضة، مما يحقق إزالة رجفان فعالة عند 150–200 جول.\n` +
+            `• **جودة إشارة ECG:** نستخدم مضخماً تفاضلياً ذا نسبة رفض تداخل مشترك عالية (CMRR > 100 dB) مع عزل جلفاني من النوع (Type CF Defibrillator-Proof) لحماية المريض.\n` +
+            `⚠️ **تحذير سلامة:** عند اختبار التفريغ (200J/360J)، استخدم حصراً جهاز تحليل الصدمات (50 Ohm Load) ولا تفرّغ الشحنة في الهواء أبداً.`;
+          replyEn = `⚡ **Defibrillator & ECG Analysis:**\n• Biphasic BTE waveforms use an IGBT H-Bridge to reverse polarity mid-pulse for effective defibrillation at 150–200 J.\n• Always test discharge energy into a calibrated 50-ohm defibrillator analyzer—never into open air.`;
+        } else {
+          replyAr = `🩺 **إجابة MEDNEX AI الهندسية:**\n\n` +
+            `بناءً على استفسارك حول **"${promptText}"**${aiContextDevice ? ` (ضمن سياق جهاز: ${aiContextDevice})` : ''}:\n` +
+            `1. **التحقق الأولي:** ابدأ دائماً بفحص مصدر التغذية الكهربائية، سلامة الكابلات والمستشعرات الخارجية، ومراجعة سجل الإنذارات (Alarm/Error Log) في قائمة الخدمة.\n` +
+            `2. **التمييز بين الحقائق والفرضيات:** الأعطال المرتبطة بالمستشعرات الاستهلاكية (مثل خلايا الأكسجين، حساسات التدفق، أو أقطاب ECG) تمثل النسبة الأكبر من الأعطال اليومية قبل افتراض تلف اللوحات الإلكترونية الرئيسية.\n` +
+            `3. **توصية السلامة:** لإجراءات المعايرة الداخلية أو الجهد العالي، يُرجى الالتزام بدليل الصيانة المعتمد من الشركة المصنعة (OEM Service Manual) وتحت إشراف مهندس مؤهل.`;
+          replyEn = `🩺 **MEDNEX AI Engineering Guidance:**\nRegarding **"${promptText}"**:\n1. Start with external power, sensor integrity, and service error logs.\n2. Distinguish consumable sensor drift from main PCB faults.\n3. Always follow OEM Service Manuals and IEC 60601-1 safety protocols.`;
+        }
+
+        setAiMessages(prev => [...prev, userMsg, { role: 'assistant', textAr: replyAr, textEn: replyEn }]);
+        setAiInput('');
+      };
+
+      const openDeviceDetail = (dev, initialTab = 'photo') => {
+        setSelectedDevice(dev);
+        setDeviceVisualMode(initialTab);
+        setActivePage('device-detail');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const askAIAboutDevice = (dev) => {
+        const devName = isAr ? dev.nameAr : dev.nameEn;
+        setAiContextDevice(devName);
+        setActivePage('ai');
+        handleSendAI(isAr ? `اشرح لي مبدأ عمل وأهم أعطال جهاز: ${dev.nameAr}` : `Explain the working principle and common faults of: ${dev.nameEn}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const handleCreateBooking = (e) => {
+        e.preventDefault();
+        if (!bookingModalEng) return;
+        const newBk = {
+          id: `BK-${Math.floor(200 + Math.random() * 700)}`,
+          engName: isAr ? bookingModalEng.nameAr : bookingModalEng.nameEn,
+          service: bookingForm.service || (isAr ? bookingModalEng.servicesAr[0] : bookingModalEng.servicesEn[0]),
+          date: bookingForm.date,
+          status: isAr ? 'قيد المراجعة' : 'Pending Confirmation'
+        };
+        setBookingsList([newBk, ...bookingsList]);
+        setBookingModalEng(null);
+        setQuoteSentToast(isAr ? `تم إرسال طلب الحجز (${newBk.id}) بنجاح إلى ${newBk.engName}` : `Booking request (${newBk.id}) sent to ${newBk.engName}`);
+        setTimeout(() => setQuoteSentToast(''), 4000);
+      };
+
+      const handleQuizSubmit = () => {
+        if (!activeQuizCourse || selectedQuizOption === null) return;
+        const passed = selectedQuizOption === activeQuizCourse.quiz.correctIdx;
+        setQuizResult(passed);
+        if (passed && !earnedCerts.includes(activeQuizCourse.titleAr)) {
+          setEarnedCerts([...earnedCerts, activeQuizCourse.titleAr]);
+        }
+      };
+
+      const handleAddPost = (e) => {
+        e.preventDefault();
+        if (!newPostTitle.trim() || !newPostBody.trim()) return;
+        const post = {
+          id: `p-${Date.now()}`,
+          authorAr: 'م. المعتصم بالله',
+          roleAr: 'مهندس طبي حيوي',
+          categoryAr: 'نقاش هندسي',
+          titleAr: newPostTitle,
+          bodyAr: newPostBody,
+          likes: 1,
+          comments: 0,
+          timeAr: 'الآن'
+        };
+        setPosts([post, ...posts]);
+        setNewPostTitle('');
+        setNewPostBody('');
+      };
+
+      const navItems = [
+        { id: 'home', label: t.nav.home },
+        { id: 'database', label: t.nav.database },
+        { id: 'ai', label: t.nav.ai },
+        { id: 'engineers', label: t.nav.engineers },
+        { id: 'equipmentMarket', label: t.nav.equipmentMarket },
+        { id: 'academy', label: t.nav.academy },
+        { id: 'studentProjects', label: t.nav.studentProjects },
+        { id: 'emerging', label: t.nav.emerging },
+        { id: 'community', label: t.nav.community },
+        { id: 'companies', label: t.nav.companies },
+        { id: 'about', label: t.nav.about }
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+          {/* Toast Notification */}
+          {quoteSentToast && (
+            <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 bg-navy-900 text-white border border-teal-400 px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+              <span className="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping"></span>
+              <span className="text-sm font-semibold">{quoteSentToast}</span>
+            </div>
+          )}
+
+          {/* =================================================================
+              HEADER & NAVIGATION (RESPONSIVE DESKTOP + MOBILE DRAWER)
+          ================================================================== */}
+          <header className="sticky top-0 z-40 glass-nav text-white border-b border-white/10 shadow-lg">
+            <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+              {/* Brand Logo */}
+              <button
+                onClick={() => { setActivePage('home'); setMobileMenuOpen(false); }}
+                className="flex items-center gap-2.5 text-start focus:outline-none group shrink-0"
+              >
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                  <svg className="w-6 h-6 text-navy-950" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                </div>
+                <div>
+                  <span className="font-jakarta font-extrabold text-xl tracking-wider text-white block leading-none">MEDNEX</span>
+                  <span className="text-[10px] text-teal-300 font-medium hidden sm:block">
+                    {isAr ? 'المنظومة العالمية للهندسة الطبية' : 'Global Biomedical Ecosystem'}
+                  </span>
+                </div>
+              </button>
+
+              {/* Desktop Navigation Links */}
+              <nav className="hidden xl:flex items-center gap-1 overflow-x-auto no-scrollbar">
+                {navItems.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActivePage(item.id)}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                      activePage === item.id || (activePage === 'device-detail' && item.id === 'database')
+                        ? 'bg-teal-500 text-navy-950 shadow-sm'
+                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Right Controls: Language Switcher + Dashboard + Mobile Menu */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => setLang(isAr ? 'en' : 'ar')}
+                  className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-teal-300 transition"
+                  title="Switch Language"
+                >
+                  {t.langToggle}
+                </button>
+
+                <button
+                  onClick={() => { setActivePage('dashboard'); setMobileMenuOpen(false); }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                    activePage === 'dashboard'
+                      ? 'bg-teal-400 text-navy-950'
+                      : 'bg-navy-700 hover:bg-navy-600 text-white border border-teal-500/30'
+                  }`}
+                >
+                  <span className="w-2 h-2 rounded-full bg-teal-400"></span>
+                  <span className="hidden sm:inline">{t.nav.dashboard}</span>
+                  <span className="sm:hidden">{isAr ? 'حسابي' : 'Panel'}</span>
+                </button>
+
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="xl:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white"
+                  aria-label="Toggle Menu"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {mobileMenuOpen
+                      ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                      : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />}
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile / Tablet Navigation Drawer */}
+            {mobileMenuOpen && (
+              <div className="xl:hidden bg-navy-900 border-t border-white/10 px-4 py-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {navItems.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActivePage(item.id); setMobileMenuOpen(false); }}
+                    className={`px-3 py-2.5 rounded-xl text-xs font-bold text-start transition ${
+                      activePage === item.id
+                        ? 'bg-teal-500 text-navy-950'
+                        : 'bg-white/5 text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {/* =================================================================
+              MAIN DYNAMIC VIEWPORT CONTENT
+          ================================================================== */}
+          <main className="flex-1 pb-20 md:pb-10">
+
+            {/* --------------------- 1. HOMEPAGE --------------------- */}
+            {activePage === 'home' && (
+              <div>
+                {/* Hero Section */}
+                <section className="relative bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white overflow-hidden">
+                  <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div className="lg:col-span-7 space-y-6">
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-300 text-xs font-bold">
+                        <span className="w-2 h-2 rounded-full bg-teal-400"></span>
+                        <span>{t.tagline}</span>
+                      </div>
+
+                      <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                        {t.heroTitle}
+                      </h1>
+
+                      <p className="text-slate-300 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl">
+                        {t.heroSub}
+                      </p>
+
+                      {/* Global Quick Search Bar */}
+                      <div className="bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/15 flex flex-col sm:flex-row gap-2 max-w-2xl">
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder={t.searchPlaceholder}
+                          className="flex-1 bg-transparent px-4 py-2.5 text-sm text-white placeholder-slate-300 focus:outline-none"
+                        />
+                        <button
+                          onClick={() => setActivePage('database')}
+                          className="px-6 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold text-sm transition shrink-0"
+                        >
+                          {isAr ? 'بحث في الموسوعة' : 'Search Database'}
+                        </button>
+                      </div>
+
+                      {/* 4 Primary Action Buttons */}
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 pt-1">
+                        <button
+                          onClick={() => setActivePage('database')}
+                          className="px-5 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold text-xs sm:text-sm shadow-lg transition"
+                        >
+                          {t.btnExplore}
+                        </button>
+                        <button
+                          onClick={() => setActivePage('ai')}
+                          className="px-5 py-3 rounded-xl bg-white text-navy-950 hover:bg-slate-100 font-extrabold text-xs sm:text-sm shadow-lg transition"
+                        >
+                          {t.btnAskAI}
+                        </button>
+                        <button
+                          onClick={() => setActivePage('engineers')}
+                          className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition"
+                        >
+                          {t.btnFindEng}
+                        </button>
+                        <button
+                          onClick={() => setActivePage('dashboard')}
+                          className="px-5 py-3 rounded-xl bg-navy-700 hover:bg-navy-600 border border-teal-400/40 text-teal-200 font-bold text-xs sm:text-sm transition"
+                        >
+                          {t.btnJoin}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Hero Visual Card with Real MRI Equipment Image */}
+                    <div className="lg:col-span-5">
+                      <div className="bg-navy-800/80 border border-teal-500/30 rounded-2xl overflow-hidden shadow-2xl">
+                        <div className="relative">
+                          <DeviceImage
+                            src="https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=900&q=80"
+                            alt="3.0T Superconducting MRI System"
+                            className="w-full h-64 sm:h-72 object-cover"
+                          />
+                          <div className="absolute top-3 right-3 bg-navy-950/85 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-teal-300 border border-teal-500/30">
+                            {isAr ? 'موسوعة موثّقة • 18 محوراً هندسياً' : 'Verified Encyclopedia • 18 Sections'}
+                          </div>
+                        </div>
+                        <div className="p-5 grid grid-cols-2 gap-3 bg-navy-900/90">
+                          {t.stats.map((st, idx) => (
+                            <div key={idx} className="p-3 rounded-xl bg-white/5 border border-white/10">
+                              <div className="text-xl sm:text-2xl font-extrabold text-teal-400 font-jakarta">{st.val}</div>
+                              <div className="text-xs text-slate-300 font-medium mt-0.5">{st.label}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Section 1: Featured Medical Equipment */}
+                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                      <span className="text-xs font-extrabold text-teal-600 uppercase tracking-wider">
+                        {isAr ? 'قاعدة المعرفة الهندسية' : 'Biomedical Encyclopedia'}
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">
+                        {isAr ? 'أبرز الأجهزة الطبية الموثّقة' : 'Featured Medical Equipment'}
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => setActivePage('database')}
+                      className="text-sm font-bold text-teal-600 hover:text-teal-700"
+                    >
+                      {isAr ? 'عرض جميع الأجهزة ←' : 'View All Equipment →'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {EQUIPMENT_DATA.slice(0, 6).map(dev => (
+                      <div key={dev.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
+                        <div className="relative">
+                          <DeviceImage
+                            src={dev.image}
+                            alt={isAr ? dev.nameAr : dev.nameEn}
+                            className="w-full h-52 object-cover"
+                          />
+                          <span className="absolute top-3 right-3 bg-navy-900/90 text-teal-300 text-xs font-bold px-3 py-1 rounded-full">
+                            {isAr ? dev.categoryAr : dev.categoryEn}
+                          </span>
+                        </div>
+                        <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                          <div>
+                            <div className="text-xs text-slate-500 font-semibold">{dev.manufacturer}</div>
+                            <h3 className="text-lg font-extrabold text-navy-900 mt-1">
+                              {isAr ? dev.nameAr : dev.nameEn}
+                            </h3>
+                            <p className="text-xs sm:text-sm text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+                              {isAr ? dev.definitionAr : dev.definitionEn}
+                            </p>
+                          </div>
+                          <div className="flex gap-2 pt-2 border-t border-slate-100">
+                            <button
+                              onClick={() => openDeviceDetail(dev, 'photo')}
+                              className="flex-1 py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+                            >
+                              {isAr ? 'الموسوعة الكاملة' : 'Full Specs'}
+                            </button>
+                            <button
+                              onClick={() => askAIAboutDevice(dev)}
+                              className="py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition"
+                            >
+                              {isAr ? 'اسأل AI' : 'Ask AI'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Section 2: MEDNEX AI Banner */}
+                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+                  <div className="bg-gradient-to-r from-navy-900 to-teal-900 rounded-3xl p-6 sm:p-10 text-white flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+                    <div className="space-y-3 max-w-2xl">
+                      <span className="inline-block px-3 py-1 rounded-full bg-teal-400/20 text-teal-300 text-xs font-bold">
+                        MEDNEX AI • Intelligent Biomedical Assistant
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold">
+                        {isAr ? 'مساعدك الهندسي الذكي لتفسير الأعطال والدوائر الطبية' : 'Your Intelligent Biomedical Engineering Assistant'}
+                      </h2>
+                      <p className="text-sm text-slate-200 leading-relaxed">
+                        {isAr
+                          ? 'اطرح أي سؤال حول فيزياء التصوير الطبي، رموز أعطال أجهزة التنفس والصدمات، أو اطلب خطة صيانة وقائية مخصصة وفق مستواك الأكاديمي والعملي.'
+                          : 'Ask about imaging physics, ventilator or defibrillator error codes, electronic circuits, or generate tailored learning plans.'}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setActivePage('ai')}
+                      className="px-7 py-4 rounded-2xl bg-teal-400 hover:bg-teal-300 text-navy-950 font-extrabold text-sm shadow-lg shrink-0 pulse-glow transition"
+                    >
+                      {isAr ? 'ابدأ محادثة مع MEDNEX AI' : 'Launch MEDNEX AI Chat'}
+                    </button>
+                  </div>
+                </section>
+
+                
+                {/* Student Graduation Projects Highlight Section */}
+                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8">
+                  <div className="bg-gradient-to-r from-navy-900 via-navy-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white border border-teal-500/30 shadow-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                      <div>
+                        <span className="px-3 py-1 rounded-full bg-teal-400/20 text-teal-300 text-xs font-extrabold">
+                          {isAr ? 'قسم خاص • ابتكارات ومشاريع التخرج' : 'Dedicated Showcase • Graduation Innovations'}
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-extrabold mt-2">
+                          {isAr ? 'مشاريع الطلبة في الهندسة الطبية الحيوية' : 'Biomedical Engineering Student Projects'}
+                        </h2>
+                      </div>
+                      <button
+                        onClick={() => { setActivePage('studentProjects'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                        className="px-5 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-xs font-extrabold transition shrink-0"
+                      >
+                        {isAr ? 'عرض جميع مشاريع الطلبة بالتفصيل ←' : 'View All Student Projects →'}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      {STUDENT_PROJECTS.map(sp => (
+                        <div key={sp.id} className="bg-white/10 backdrop-blur border border-white/15 rounded-2xl overflow-hidden flex flex-col justify-between">
+                          <div>
+                            <DeviceImage src={sp.image} alt={isAr ? sp.titleAr : sp.titleEn} className="w-full h-44 object-cover" />
+                            <div className="p-4 space-y-2">
+                              <span className="text-[11px] font-bold text-teal-300">{isAr ? sp.badgeAr : sp.badgeEn}</span>
+                              <h3 className="text-base font-extrabold text-white leading-snug">{isAr ? sp.titleAr : sp.titleEn}</h3>
+                              <p className="text-xs text-slate-200 line-clamp-3 leading-relaxed">{isAr ? sp.overviewAr : sp.overviewEn}</p>
+                            </div>
+                          </div>
+                          <div className="px-4 pb-4">
+                            <button
+                              onClick={() => { setActivePage('studentProjects'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                              className="w-full py-2 rounded-xl bg-white text-navy-950 hover:bg-teal-50 text-xs font-extrabold transition"
+                            >
+                              {isAr ? 'استعراض المواصفات والمخطط' : 'Inspect Specs & Schematic'}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Section 3: Featured Engineers & Emerging Tech Preview */}
+                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {/* Featured Engineers */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div className="flex items-center justify-between mb-5">
+                      <h3 className="text-xl font-extrabold text-navy-900">
+                        {isAr ? 'نخبة المهندسين الطبيين المستقلين' : 'Featured Biomedical Engineers'}
+                      </h3>
+                      <button onClick={() => setActivePage('engineers')} className="text-xs font-bold text-teal-600">
+                        {isAr ? 'سوق المهندسين ←' : 'Marketplace →'}
+                      </button>
+                    </div>
+                    <div className="space-y-3">
+                      {ENGINEERS_DATA.slice(0, 3).map(eng => (
+                        <div key={eng.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                          <div>
+                            <div className="font-extrabold text-sm text-navy-900">{isAr ? eng.nameAr : eng.nameEn}</div>
+                            <div className="text-xs text-teal-700 font-semibold">{isAr ? eng.specAr : eng.specEn}</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">{isAr ? eng.countryAr : eng.countryEn} • ⭐ {eng.rating}</div>
+                          </div>
+                          <button
+                            onClick={() => setBookingModalEng(eng)}
+                            className="px-3.5 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 shrink-0"
+                          >
+                            {isAr ? 'حجز خدمة' : 'Book'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Emerging Technologies Preview */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div className="flex items-center justify-between mb-5">
+                      <h3 className="text-xl font-extrabold text-navy-900">
+                        {isAr ? 'التقنيات الطبية الناشئة (R&D Hub)' : 'Emerging Medical Technologies'}
+                      </h3>
+                      <button onClick={() => setActivePage('emerging')} className="text-xs font-bold text-teal-600">
+                        {isAr ? 'استكشف الابتكارات ←' : 'Explore Hub →'}
+                      </button>
+                    </div>
+                    <div className="space-y-3">
+                      {EMERGING_TECH.map(tech => (
+                        <div key={tech.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3.5">
+                          <DeviceImage src={tech.image} alt={isAr ? tech.titleAr : tech.titleEn} className="w-16 h-16 rounded-xl object-cover shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <div className="font-extrabold text-sm text-navy-900 truncate">{isAr ? tech.titleAr : tech.titleEn}</div>
+                            <div className="text-[11px] text-amber-700 font-bold mt-0.5">{isAr ? tech.statusAr : tech.statusEn}</div>
+                            <p className="text-xs text-slate-600 line-clamp-1 mt-1">{isAr ? tech.summaryAr : tech.summaryEn}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* --------------------- 2. EQUIPMENT DATABASE --------------------- */}
+            {activePage === 'database' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <div className="bg-navy-900 text-white rounded-2xl p-6 sm:p-8">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold">
+                    {isAr ? 'الموسوعة العالمية للأجهزة الطبية الحيوية' : 'International Medical Equipment Encyclopedia'}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-2 max-w-3xl">
+                    {isAr
+                      ? 'مرجع هندسي شامل يغطي 18 محوراً لكل جهاز: الصور الواقعية، المخططات الداخلية، مبدأ العمل، رموز الأعطال، الصيانة الوقائية، واحتياطات السلامة.'
+                      : 'Comprehensive 18-section biomedical engineering database covering clinical photos, internal schematics, physics principles, error codes, and preventive maintenance.'}
+                  </p>
+
+                  {/* Search & Category Filter */}
+                  <div className="mt-6 flex flex-col md:flex-row gap-3">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={t.searchPlaceholder}
+                      className="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-slate-300 focus:outline-none focus:border-teal-400"
+                    />
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                      {categories.map(cat => (
+                        <button
+                          key={cat}
+                          onClick={() => setSelectedCategory(cat)}
+                          className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                            selectedCategory === cat
+                              ? 'bg-teal-400 text-navy-950'
+                              : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                          }`}
+                        >
+                          {cat === 'ALL' ? (isAr ? 'جميع الأقسام' : 'All Categories') : cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Scientific Disclaimer */}
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                  {t.eduDisclaimer}
+                </div>
+
+                {/* Equipment Cards Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredEquipment.map(dev => (
+                    <div key={dev.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
+                      <div className="relative">
+                        <DeviceImage src={dev.image} alt={isAr ? dev.nameAr : dev.nameEn} className="w-full h-56 object-cover" />
+                        <span className="absolute top-3 right-3 bg-navy-900/90 text-teal-300 text-xs font-bold px-3 py-1 rounded-full">
+                          {isAr ? dev.categoryAr : dev.categoryEn}
+                        </span>
+                      </div>
+                      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                          <div className="text-xs text-slate-500 font-bold">{dev.manufacturer}</div>
+                          <h2 className="text-lg font-extrabold text-navy-900 mt-1">{isAr ? dev.nameAr : dev.nameEn}</h2>
+                          <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+                            {isAr ? dev.definitionAr : dev.definitionEn}
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {dev.faults.map(f => (
+                              <span key={f.code} className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-mono font-bold">
+                                {f.code}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+                          <button
+                            onClick={() => openDeviceDetail(dev, 'photo')}
+                            className="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+                          >
+                            {isAr ? 'فتح صفحة الجهاز' : 'Open Device Page'}
+                          </button>
+                          <button
+                            onClick={() => openDeviceDetail(dev, 'schematic')}
+                            className="py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition"
+                          >
+                            {isAr ? 'المخطط الهندسي' : 'Engineering Schematic'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 3. INDIVIDUAL 18-SECTION DEVICE DETAIL PAGE --------------------- */}
+            {activePage === 'device-detail' && selectedDevice && (
+              <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <button
+                  onClick={() => setActivePage('database')}
+                  className="inline-flex items-center gap-2 text-sm font-bold text-teal-700 hover:text-teal-800"
+                >
+                  <span>{isAr ? '→ العودة إلى قاعدة الأجهزة الطبية' : '← Back to Equipment Database'}</span>
+                </button>
+
+                {/* Header + Photo / Schematic Interactive Switcher */}
+                <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                  <div className="p-6 sm:p-8 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                      <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-xs font-extrabold">
+                        {isAr ? selectedDevice.categoryAr : selectedDevice.categoryEn}
+                      </span>
+                      <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">
+                        {isAr ? selectedDevice.nameAr : selectedDevice.nameEn}
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-500 font-semibold mt-1">
+                        {isAr ? 'الشركات المصنعة الرائدة:' : 'Leading Manufacturers:'} {selectedDevice.manufacturer}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => setDeviceVisualMode('photo')}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition ${
+                          deviceVisualMode === 'photo'
+                            ? 'bg-navy-900 text-white shadow'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }`}
+                      >
+                        📷 {t.photoView}
+                      </button>
+                      <button
+                        onClick={() => setDeviceVisualMode('schematic')}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition ${
+                          deviceVisualMode === 'schematic'
+                            ? 'bg-teal-600 text-white shadow'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }`}
+                      >
+                        📐 {t.schematicView}
+                      </button>
+                      <button
+                        onClick={() => askAIAboutDevice(selectedDevice)}
+                        className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold transition"
+                      >
+                        🤖 {isAr ? 'استشارة MEDNEX AI' : 'Consult MEDNEX AI'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Visual Stage */}
+                  <div className="p-6 bg-slate-900/5">
+                    {deviceVisualMode === 'photo' ? (
+                      <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white max-w-3xl mx-auto shadow">
+                        <DeviceImage
+                          src={selectedDevice.image}
+                          alt={isAr ? selectedDevice.nameAr : selectedDevice.nameEn}
+                          className="w-full h-72 sm:h-96 object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="max-w-3xl mx-auto">
+                        <TechnicalSchematic type={selectedDevice.schematicType} lang={lang} />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 18-Section Structured Encyclopedia Content */}
+                  <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div className="lg:col-span-8 space-y-6">
+                      <div>
+                        <h3 className="text-lg font-extrabold text-navy-900 border-b border-slate-200 pb-2">
+                          {isAr ? '1. التعريف الهندسي والطبي' : '1. Technical & Clinical Definition'}
+                        </h3>
+                        <p className="text-sm text-slate-700 leading-relaxed mt-3">
+                          {isAr ? selectedDevice.definitionAr : selectedDevice.definitionEn}
+                        </p>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-extrabold text-navy-900 border-b border-slate-200 pb-2">
+                          {isAr ? '2. مبدأ العمل الفيزيائي والإلكتروني' : '2. Working Principle'}
+                        </h3>
+                        <p className="text-sm text-slate-700 leading-relaxed mt-3">
+                          {isAr ? selectedDevice.principleAr : selectedDevice.principleEn}
+                        </p>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-extrabold text-navy-900 border-b border-slate-200 pb-2">
+                          {isAr ? '3. المكونات الرئيسية الداخلية' : '3. Main Internal Components'}
+                        </h3>
+                        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {(isAr ? selectedDevice.componentsAr : selectedDevice.componentsEn).map((comp, i) => (
+                            <li key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-navy-900 flex items-start gap-2">
+                              <span className="text-teal-600 font-extrabold">●</span>
+                              <span>{comp}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-extrabold text-navy-900 border-b border-slate-200 pb-2">
+                          {isAr ? '4. الأعطال الشائعة، الأسباب المحتملة، وإجراءات الفحص' : '4. Common Faults & Troubleshooting'}
+                        </h3>
+                        <div className="mt-3 space-y-3">
+                          {selectedDevice.faults.map((f, i) => (
+                            <div key={i} className="p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1.5">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2.5 py-0.5 rounded bg-rose-600 text-white font-mono text-xs font-bold">{f.code}</span>
+                                <span className="font-extrabold text-sm text-rose-950">{f.faultAr}</span>
+                              </div>
+                              <p className="text-xs text-slate-700"><strong>{isAr ? 'السبب المحتمل:' : 'Possible Cause:'}</strong> {f.causeAr}</p>
+                              <p className="text-xs text-teal-900"><strong>{isAr ? 'الإجراء الهندسي:' : 'Procedure:'}</strong> {f.actionAr}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200">
+                          <h4 className="font-extrabold text-sm text-teal-950 mb-2">
+                            {isAr ? '5. الصيانة الوقائية الدورية (PM)' : '5. Preventive Maintenance'}
+                          </h4>
+                          <ul className="space-y-1.5 text-xs text-teal-900 list-disc list-inside">
+                            {(isAr ? selectedDevice.pmAr : selectedDevice.pmEn).map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                          <h4 className="font-extrabold text-sm text-amber-950 mb-2">
+                            {isAr ? '6. احتياطات السلامة الهندسية والسريرية' : '6. Safety Precautions'}
+                          </h4>
+                          <ul className="space-y-1.5 text-xs text-amber-950 list-disc list-inside">
+                            {(isAr ? selectedDevice.safetyAr : selectedDevice.safetyEn).map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Sidebar: Technical Specifications Table + Operating + FAQ */}
+                    <div className="lg:col-span-4 space-y-6">
+                      <div className="bg-navy-900 text-white rounded-2xl p-5">
+                        <h3 className="text-base font-extrabold text-teal-300 mb-3">
+                          {isAr ? 'المواصفات الفنية القياسية' : 'Technical Specifications'}
+                        </h3>
+                        <div className="divide-y divide-white/10">
+                          {selectedDevice.specs.map((sp, i) => (
+                            <div key={i} className="py-2.5 flex flex-col gap-0.5">
+                              <span className="text-[11px] text-slate-400">{isAr ? sp.labelAr : sp.labelEn}</span>
+                              <span className="text-xs font-bold text-white font-jakarta">{sp.val}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5">
+                        <h4 className="font-extrabold text-sm text-navy-900 mb-2">
+                          {isAr ? 'خطوات التشغيل الآمن' : 'Operating Instructions'}
+                        </h4>
+                        <ol className="space-y-2 text-xs text-slate-700 list-decimal list-inside">
+                          {(isAr ? selectedDevice.operatingAr : selectedDevice.operatingEn).map((step, i) => (
+                            <li key={i}>{step}</li>
+                          ))}
+                        </ol>
+                      </div>
+
+                      <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5">
+                        <h4 className="font-extrabold text-sm text-navy-900 mb-2">
+                          {isAr ? 'الأسئلة الهندسية الشائعة' : 'Engineering FAQ'}
+                        </h4>
+                        {selectedDevice.faqs.map((faq, i) => (
+                          <div key={i} className="space-y-1">
+                            <div className="text-xs font-extrabold text-teal-800">{faq.qAr}</div>
+                            <p className="text-xs text-slate-600 leading-relaxed">{faq.aAr}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 4. MEDNEX AI BIOMEDICAL ASSISTANT --------------------- */}
+            {activePage === 'ai' && (
+              <section className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+                <div className="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden flex flex-col h-[76vh] min-h-[540px]">
+                  {/* AI Top Header */}
+                  <div className="bg-navy-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h1 className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+                        <span className="w-3 h-3 rounded-full bg-teal-400"></span>
+                        <span>MEDNEX AI – {isAr ? 'المساعد الذكي للهندسة الطبية الحيوية' : 'Biomedical Engineering AI'}</span>
+                      </h1>
+                      <p className="text-xs text-slate-300 mt-0.5">
+                        {isAr ? 'إجابات علمية منضبطة • تحليل رموز الأعطال • شرح الدوائر الطبية' : 'Scientifically grounded biomedical diagnostics & learning assistant'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-300">{isAr ? 'مستوى الشرح:' : 'Level:'}</span>
+                      {['beginner', 'intermediate', 'advanced'].map(lvl => (
+                        <button
+                          key={lvl}
+                          onClick={() => setAiLevel(lvl)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                            aiLevel === lvl ? 'bg-teal-400 text-navy-950' : 'bg-white/10 text-slate-200'
+                          }`}
+                        >
+                          {lvl === 'beginner' ? (isAr ? 'مبتدئ' : 'Beginner') : lvl === 'intermediate' ? (isAr ? 'متوسط' : 'Intermediate') : (isAr ? 'متقدم' : 'Advanced')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Suggested Prompts Bar */}
+                  <div className="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex gap-2 overflow-x-auto no-scrollbar">
+                    {[
+                      isAr ? 'اشرح ظاهرة Quench في جهاز الرنين المغناطيسي' : 'Explain MRI Magnet Quench',
+                      isAr ? 'ما أسباب إنذار تسرب الهواء في جهاز التنفس الصناعي؟' : 'Causes of High Circuit Leak in Ventilators',
+                      isAr ? 'كيف تعمل الموجة ثنائية الطور في مزيل الرجفان؟' : 'How does Biphasic Defibrillator waveform work?',
+                      isAr ? 'خطة صيانة وقائية لجهاز مراقبة العلامات الحيوية' : 'PM checklist for Multiparameter Monitor'
+                    ].map((sug, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleSendAI(sug)}
+                        className="px-3 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-slate-300 text-xs font-semibold text-navy-900 whitespace-nowrap transition"
+                      >
+                        {sug}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Messages Feed */}
+                  <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50">
+                    {aiMessages.map((msg, idx) => (
+                      <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[88%] sm:max-w-[75%] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed whitespace-pre-line shadow-sm ${
+                          msg.role === 'user'
+                            ? 'bg-navy-900 text-white'
+                            : 'bg-white border border-slate-200 text-slate-800'
+                        }`}>
+                          {isAr ? msg.textAr : msg.textEn}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Input Box */}
+                  <form
+                    onSubmit={(e) => { e.preventDefault(); handleSendAI(); }}
+                    className="p-3 sm:p-4 bg-white border-t border-slate-200 flex gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={aiInput}
+                      onChange={(e) => setAiInput(e.target.value)}
+                      placeholder={isAr ? 'اكتب سؤالك الهندسي أو رمز العطل هنا...' : 'Enter your biomedical engineering question or error code...'}
+                      className="flex-1 px-4 py-3 rounded-xl bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                    <button
+                      type="submit"
+                      className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm transition shrink-0"
+                    >
+                      {isAr ? 'إرسال' : 'Send'}
+                    </button>
+                  </form>
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 5. ENGINEER MARKETPLACE --------------------- */}
+            {activePage === 'engineers' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <div className="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold">
+                      {isAr ? 'سوق المهندسين الطبيين المستقلين' : 'Biomedical Engineer Freelance Marketplace'}
+                    </h1>
+                    <p className="text-sm text-slate-300 mt-1">
+                      {isAr
+                        ? 'تواصل مباشرة مع مهندسين طبيين معتمدين لخدمات التركيب، المعايرة، الصيانة الوقائية، والاستشارات الفنية.'
+                        : 'Connect directly with verified biomedical engineers for installation, calibration, preventive maintenance, and consultation.'}
+                    </p>
+                  </div>
+                  <select
+                    value={engSpecFilter}
+                    onChange={(e) => setEngSpecFilter(e.target.value)}
+                    className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white"
+                  >
+                    <option value="ALL" className="text-slate-900">{isAr ? 'جميع التخصصات الهندسية' : 'All Specializations'}</option>
+                    <option value="MRI" className="text-slate-900">{isAr ? 'التصوير الطبي (MRI & CT)' : 'Diagnostic Imaging'}</option>
+                    <option value="ICU" className="text-slate-900">{isAr ? 'العناية المركزة ودعم الحياة' : 'ICU & Life Support'}</option>
+                    <option value="Lab" className="text-slate-900">{isAr ? 'المختبرات ومضخات الحقن' : 'Lab & Infusion'}</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {ENGINEERS_DATA.filter(e => engSpecFilter === 'ALL' || e.specEn.includes(engSpecFilter)).map(eng => (
+                    <div key={eng.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition flex flex-col justify-between space-y-4">
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-extrabold">
+                              {isAr ? eng.levelAr : eng.levelEn}
+                            </span>
+                            <h2 className="text-xl font-extrabold text-navy-900 mt-2">{isAr ? eng.nameAr : eng.nameEn}</h2>
+                            <p className="text-xs font-bold text-teal-700">{isAr ? eng.specAr : eng.specEn}</p>
+                            <p className="text-xs text-slate-500 mt-1">{isAr ? eng.univAr : eng.univEn} • {isAr ? eng.countryAr : eng.countryEn}</p>
+                          </div>
+                          <div className="text-end shrink-0">
+                            <div className="text-sm font-extrabold text-navy-900">{eng.hourlyRate}</div>
+                            <div className="text-xs font-bold text-amber-600 mt-0.5">⭐ {eng.rating} ({eng.reviewsCount})</div>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {eng.skills.map(sk => (
+                            <span key={sk} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                              {sk}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-slate-100">
+                          <div className="text-xs font-extrabold text-slate-700 mb-1.5">{isAr ? 'الخدمات المتاحة:' : 'Available Services:'}</div>
+                          <ul className="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                            {(isAr ? eng.servicesAr : eng.servicesEn).map((srv, idx) => <li key={idx}>{srv}</li>)}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 pt-2">
+                        <button
+                          onClick={() => setBookingModalEng(eng)}
+                          className="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold transition"
+                        >
+                          {isAr ? 'طلب عرض سعر / حجز خدمة' : 'Request Quote / Book Service'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 6. MEDICAL EQUIPMENT MARKETPLACE --------------------- */}
+            {activePage === 'equipmentMarket' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <div className="bg-navy-900 text-white rounded-2xl p-6 sm:p-8">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold">
+                    {isAr ? 'سوق الأجهزة الطبية وقطع الغيار وأدوات المعايرة' : 'Medical Equipment, Spare Parts & Calibration Marketplace'}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-1">
+                    {isAr
+                      ? 'منصة تجارية موثوقة تربط المستشفيات والمهندسين بالمصنّعين والموردين المعتمدين.'
+                      : 'Verified B2B marketplace connecting hospitals and biomedical engineers with authorized OEMs and suppliers.'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {MARKETPLACE_PRODUCTS.map(prod => (
+                    <div key={prod.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+                      <div className="relative">
+                        <DeviceImage src={prod.image} alt={isAr ? prod.nameAr : prod.nameEn} className="w-full h-48 object-cover" />
+                        <span className="absolute top-3 right-3 bg-teal-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                          {isAr ? prod.conditionAr : prod.conditionEn}
+                        </span>
+                      </div>
+                      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                          <div className="text-[11px] font-bold text-teal-700">{isAr ? prod.categoryAr : prod.categoryEn}</div>
+                          <h2 className="text-sm font-extrabold text-navy-900 mt-1">{isAr ? prod.nameAr : prod.nameEn}</h2>
+                          <div className="text-xs text-slate-500 mt-1">{prod.manufacturer}</div>
+                          <div className="text-[11px] text-slate-600 mt-2">{isAr ? prod.supplierAr : prod.supplierEn}</div>
+                        </div>
+                        <div className="pt-3 border-t border-slate-100 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-base font-extrabold text-navy-900 font-jakarta">{prod.price}</span>
+                            <span className="text-[11px] text-emerald-700 font-bold">{isAr ? 'متوفر' : 'In Stock'}</span>
+                          </div>
+                          <button
+                            onClick={() => setQuoteProduct(prod)}
+                            className="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold transition"
+                          >
+                            {isAr ? 'طلب عرض سعر رسمي' : 'Request Official Quotation'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 7. MEDNEX ACADEMY --------------------- */}
+            {activePage === 'academy' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <div className="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-6 sm:p-8">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold">
+                    {isAr ? 'أكاديمية MEDNEX للتدريب الهندسي الطبي' : 'MEDNEX Biomedical Engineering Academy'}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-1">
+                    {isAr
+                      ? 'مسارات تعليمية متدرجة، اختبارات تقييمية تفاعلية، وشهادات إتمام رقمية لتأهيل الطلاب والمهندسين لسوق العمل.'
+                      : 'Structured biomedical learning tracks, interactive proficiency quizzes, and completion certificates.'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {ACADEMY_COURSES.map(course => (
+                    <div key={course.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800">{isAr ? course.levelAr : course.levelEn}</span>
+                          <span className="text-slate-500">{course.duration}</span>
+                        </div>
+                        <h2 className="text-lg font-extrabold text-navy-900 mt-3">{isAr ? course.titleAr : course.titleEn}</h2>
+                        <p className="text-xs text-slate-500 mt-1">{isAr ? 'المحاضر:' : 'Instructor:'} {course.instructorAr}</p>
+
+                        <div className="mt-4">
+                          <div className="flex justify-between text-xs font-bold mb-1">
+                            <span>{isAr ? 'نسبة الإنجاز' : 'Progress'}</span>
+                            <span>{course.progress}%</span>
+                          </div>
+                          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-teal-500" style={{ width: `${course.progress}%` }}></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => { setActiveQuizCourse(course); setSelectedQuizOption(null); setQuizResult(null); }}
+                        className="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold transition"
+                      >
+                        {isAr ? 'بدء الاختبار التقييمي والحصول على الشهادة' : 'Take Assessment Quiz & Earn Certificate'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Interactive Quiz Panel */}
+                {activeQuizCourse && (
+                  <div className="bg-white rounded-2xl border-2 border-teal-500 p-6 shadow-xl space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-extrabold text-navy-900">
+                        {isAr ? 'اختبار تقييم الكفاءة:' : 'Proficiency Quiz:'} {isAr ? activeQuizCourse.titleAr : activeQuizCourse.titleEn}
+                      </h3>
+                      <button onClick={() => setActiveQuizCourse(null)} className="text-xs font-bold text-slate-500">✕</button>
+                    </div>
+                    <p className="text-sm font-bold text-slate-800">{activeQuizCourse.quiz.questionAr}</p>
+                    <div className="space-y-2">
+                      {activeQuizCourse.quiz.optionsAr.map((opt, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setSelectedQuizOption(idx)}
+                          className={`w-full text-start p-3.5 rounded-xl border text-xs font-bold transition ${
+                            selectedQuizOption === idx
+                              ? 'bg-teal-50 border-teal-500 text-teal-950'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      onClick={handleQuizSubmit}
+                      className="px-6 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold"
+                    >
+                      {isAr ? 'تأكيد الإجابة' : 'Submit Answer'}
+                    </button>
+                    {quizResult !== null && (
+                      <div className={`p-4 rounded-xl text-xs font-extrabold ${quizResult ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`}>
+                        {quizResult
+                          ? (isAr ? '🎉 أحسنت! إجابة صحيحة. تم إصدار شهادة إتمام الدورة وإضافتها إلى لوحة التحكم الخاصة بك.' : '🎉 Correct! Completion certificate issued to your dashboard.')
+                          : (isAr ? '❌ إجابة غير دقيقة. راجع الدرس وحاول مرة أخرى.' : '❌ Incorrect. Review the lesson and try again.')}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
+
+            
+            {/* --------------------- 7B. STUDENT PROJECTS PAGE (مشاريع الطلبة) --------------------- */}
+            {activePage === 'studentProjects' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+                <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl">
+                  <span className="px-3.5 py-1 rounded-full bg-teal-400/20 border border-teal-400/30 text-teal-300 text-xs font-extrabold">
+                    {isAr ? 'حاضنة مشاريع التخرج والابتكار الطلابي' : 'Student Graduation Projects & Innovation Hub'}
+                  </span>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold mt-3">
+                    {isAr ? 'مشاريع الطلبة – نماذج الأجهزة الطبية الذكية' : 'Student Projects – Smart Biomedical Device Prototypes'}
+                  </h1>
+                  <p className="text-sm text-slate-200 mt-2 max-w-3xl leading-relaxed">
+                    {isAr
+                      ? 'قائمة مخصصة لاستعراض مشاريع التخرج الهندسية المبتكرة لطلبة الهندسة الطبية الحيوية مع الصور التوضيحية، المخططات الهندسية، المواصفات الفنية، والتطبيقات السريرية.'
+                      : 'Dedicated showcase of innovative biomedical engineering graduation prototypes complete with imagery, internal schematics, specifications, and clinical applications.'}
+                  </p>
+                </div>
+
+                <div className="space-y-8">
+                  {STUDENT_PROJECTS.map((sp, index) => (
+                    <div key={sp.id} className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-md">
+                      <div className="grid grid-cols-1 lg:grid-cols-12">
+                        {/* Left / Top Visuals: Real Image + Engineering Schematic */}
+                        <div className="lg:col-span-5 bg-slate-900/5 p-5 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-e border-slate-200">
+                          <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white">
+                            <DeviceImage src={sp.image} alt={isAr ? sp.titleAr : sp.titleEn} className="w-full h-60 object-cover" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-extrabold text-navy-900 mb-2">
+                              {isAr ? 'المخطط الهندسي للبنية الداخلية:' : 'Internal Engineering Architecture:'}
+                            </div>
+                            <TechnicalSchematic type={sp.schematicType} lang={lang} />
+                          </div>
+                        </div>
+
+                        {/* Right / Bottom Detailed Engineering Breakdown */}
+                        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                          <div className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold">
+                                {isAr ? `مشروع #${index + 1} • ${sp.badgeAr}` : `Project #${index + 1} • ${sp.badgeEn}`}
+                              </span>
+                              <span className="text-xs font-bold text-slate-500">{isAr ? sp.teamAr : sp.teamEn}</span>
+                            </div>
+
+                            <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900">
+                              {isAr ? sp.titleAr : sp.titleEn}
+                            </h2>
+
+                            <p className="text-sm text-slate-700 leading-relaxed">
+                              {isAr ? sp.overviewAr : sp.overviewEn}
+                            </p>
+
+                            <div>
+                              <h3 className="text-sm font-extrabold text-navy-900 mb-2">
+                                {isAr ? 'الخصائص الهندسية والوظيفية للمشروع:' : 'Key Engineering & Functional Features:'}
+                              </h3>
+                              <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                                {(isAr ? sp.featuresAr : sp.featuresEn).map((feat, idx) => (
+                                  <li key={idx} className="flex items-start gap-2">
+                                    <span className="text-teal-600 font-extrabold mt-0.5">✓</span>
+                                    <span>{feat}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Technical Specs Grid */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                              {sp.specs.map((spec, idx) => (
+                                <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                  <div className="text-[11px] font-bold text-slate-500">{isAr ? spec.labelAr : spec.labelEn}</div>
+                                  <div className="text-xs font-extrabold text-navy-900 mt-0.5 font-jakarta">{spec.val}</div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950">
+                              {isAr ? sp.noteAr : sp.noteEn}
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-3">
+                            <button
+                              onClick={() => {
+                                const title = isAr ? sp.titleAr : sp.titleEn;
+                                setAiContextDevice(title);
+                                setActivePage('ai');
+                                handleSendAI(isAr ? `ناقش معي الجدوى الهندسية والتحديات التقنية لمشروع التخرج: ${sp.titleAr}` : `Discuss the engineering feasibility and technical challenges of student project: ${sp.titleEn}`);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }}
+                              className="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold transition"
+                            >
+                              🤖 {isAr ? 'ناقش المشروع مع MEDNEX AI' : 'Discuss with MEDNEX AI'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 8. EMERGING MEDICAL TECHNOLOGIES --------------------- */}
+            {activePage === 'emerging' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+                <div className="bg-gradient-to-br from-navy-950 to-teal-950 text-white rounded-3xl p-6 sm:p-10">
+                  <span className="px-3 py-1 rounded-full bg-teal-400/20 text-teal-300 text-xs font-bold">
+                    MEDNEX Innovation & R&D Hub
+                  </span>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold mt-2">
+                    {isAr ? 'التقنيات الطبية الناشئة والابتكارات المستقبلية' : 'Emerging Medical Technologies & R&D Concepts'}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-2 max-w-3xl leading-relaxed">
+                    {isAr
+                      ? 'منصة لعرض المفاهيم الهندسية المتقدمة والأجهزة الطبية قيد البحث والتطوير مع التمييز العلمي الصريح بين التقنيات المعتمدة سريرياً والنماذج التجريبية.'
+                      : 'Showcasing advanced biomedical concepts and experimental architectures with strict scientific distinction between clinically validated systems and R&D proposals.'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {EMERGING_TECH.map(tech => (
+                    <div key={tech.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+                      <DeviceImage src={tech.image} alt={isAr ? tech.titleAr : tech.titleEn} className="w-full h-56 object-cover" />
+                      <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div className="space-y-3">
+                          <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
+                            {isAr ? tech.statusAr : tech.statusEn}
+                          </span>
+                          <h2 className="text-xl font-extrabold text-navy-900">{isAr ? tech.titleAr : tech.titleEn}</h2>
+                          <p className="text-xs text-slate-700 leading-relaxed">{isAr ? tech.summaryAr : tech.summaryEn}</p>
+                          <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-800 font-semibold">
+                            {isAr ? tech.distinctionAr : tech.distinctionEn}
+                          </div>
+                          <div>
+                            <div className="text-xs font-extrabold text-navy-900 mb-1">
+                              {isAr ? 'التحديات الهندسية ومتطلبات التطوير:' : 'Engineering Challenges:'}
+                            </div>
+                            <ul className="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                              {(isAr ? tech.challengesAr : tech.challengesEn).map((ch, idx) => <li key={idx}>{ch}</li>)}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Submit Innovation Form */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                  <h3 className="text-xl font-extrabold text-navy-900">
+                    {isAr ? 'قدّم مفهومك الابتكاري إلى لجنة التحكيم الهندسي' : 'Submit Your Biomedical Innovation Concept'}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {isAr ? 'تُحفظ الملكية الفكرية والوثائق الفنية بسرية تامة ولا تُنشر إلا بعد المراجعة العلمية وموافقة المبتكر.' : 'Confidential intellectual property protection and peer review prior to publication.'}
+                  </p>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!innovationTitle.trim()) return;
+                      setInnovationSubmitted(true);
+                      setInnovationTitle('');
+                      setInnovationDesc('');
+                    }}
+                    className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4"
+                  >
+                    <input
+                      type="text"
+                      value={innovationTitle}
+                      onChange={(e) => setInnovationTitle(e.target.value)}
+                      placeholder={isAr ? 'عنوان الابتكار أو الجهاز المقترح' : 'Proposed Device / Concept Title'}
+                      className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"
+                      required
+                    />
+                    <input
+                      type="text"
+                      value={innovationDesc}
+                      onChange={(e) => setInnovationDesc(e.target.value)}
+                      placeholder={isAr ? 'ملخص الفكرة الهندسية والتطبيق السريري' : 'Engineering Principle & Clinical Application'}
+                      className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"
+                      required
+                    />
+                    <button type="submit" className="py-3 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold">
+                      {isAr ? 'إرسال للمراجعة العلمية' : 'Submit for Scientific Review'}
+                    </button>
+                  </form>
+                  {innovationSubmitted && (
+                    <div className="mt-3 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">
+                      {isAr ? '✓ تم استلام مقترحك البحثي بنجاح وإدراجه في قائمة مراجعة لجنة الهندسة الطبية.' : '✓ Innovation concept received for scientific peer review.'}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 9. ENGINEERING COMMUNITY --------------------- */}
+            {activePage === 'community' && (
+              <section className="max-w-[1100px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <div className="bg-navy-900 text-white rounded-2xl p-6 sm:p-8">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold">
+                    {isAr ? 'المجتمع الهندسي الطبي العالمي' : 'Global Biomedical Engineering Community'}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-1">
+                    {isAr ? 'شارك تجاربك الميدانية في صيانة الأجهزة، ناقش الأعطال النادرة، وتبادل الخبرات مع زملاء المهنة.' : 'Share field troubleshooting insights, technical articles, and engineering discussions.'}
+                  </p>
+                </div>
+
+                {/* New Post Form */}
+                <form onSubmit={handleAddPost} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
+                  <h3 className="text-sm font-extrabold text-navy-900">{isAr ? 'انشر تجربة هندسية أو استفساراً تقنياً' : 'Publish a Technical Post or Question'}</h3>
+                  <input
+                    type="text"
+                    value={newPostTitle}
+                    onChange={(e) => setNewPostTitle(e.target.value)}
+                    placeholder={isAr ? 'عنوان الموضوع الهندسي...' : 'Discussion title...'}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
+                  />
+                  <textarea
+                    rows="3"
+                    value={newPostBody}
+                    onChange={(e) => setNewPostBody(e.target.value)}
+                    placeholder={isAr ? 'اكتب تفاصيل العطل، خطوات الفحص، أو المعلومة التقنية...' : 'Describe troubleshooting steps or engineering insight...'}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+                  ></textarea>
+                  <button type="submit" className="px-6 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-extrabold">
+                    {isAr ? 'نشر في المجتمع' : 'Publish Post'}
+                  </button>
+                </form>
+
+                {/* Posts Feed */}
+                <div className="space-y-4">
+                  {posts.map(p => (
+                    <div key={p.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-extrabold text-sm text-navy-900">{p.authorAr}</span>
+                          <span className="text-xs text-slate-500 mx-2">• {p.roleAr}</span>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 text-[11px] font-bold">{p.categoryAr}</span>
+                      </div>
+                      <h3 className="text-base font-extrabold text-navy-900">{p.titleAr}</h3>
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{p.bodyAr}</p>
+                      <div className="pt-2 border-t border-slate-100 flex items-center gap-4 text-xs text-slate-500 font-bold">
+                        <span>👍 {p.likes}</span>
+                        <span>💬 {p.comments}</span>
+                        <span>{p.timeAr}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 10. COMPANIES & SUBSCRIPTIONS --------------------- */}
+            {activePage === 'companies' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+                <div className="bg-navy-900 text-white rounded-2xl p-6 sm:p-8">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold">
+                    {isAr ? 'الشركات الطبية والموردون المعتمدون' : 'Verified Medical Companies & Manufacturers'}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-1">
+                    {isAr ? 'بوابة الشركات لإدارة المتاجر الطبية، نشر الوظائف الهندسية، والوصول إلى المستشفيات والمهندسين.' : 'Commercial portal for medical equipment suppliers, storefronts, and biomedical recruitment.'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {COMPANIES_DATA.map(comp => (
+                    <div key={comp.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="px-2.5 py-1 rounded-full bg-navy-900 text-teal-300 text-xs font-extrabold">{comp.plan}</span>
+                        {comp.verified && <span className="text-xs font-bold text-emerald-700">✓ {isAr ? 'شركة موثّقة' : 'Verified'}</span>}
+                      </div>
+                      <h2 className="text-lg font-extrabold text-navy-900 font-jakarta">{comp.name}</h2>
+                      <div className="text-xs text-slate-500">{isAr ? comp.countryAr : comp.countryEn}</div>
+                      <p className="text-xs text-slate-700 leading-relaxed">{isAr ? comp.specialtyAr : comp.specialtyEn}</p>
+                      <div className="pt-3 border-t border-slate-100 flex justify-between text-xs font-bold text-navy-900">
+                        <span>{comp.productsCount} {isAr ? 'منتج مدرج' : 'Listed Products'}</span>
+                        <span className="text-teal-700">{comp.openJobs} {isAr ? 'وظائف شاغرة' : 'Open Jobs'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Subscription Tiers */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[
+                    { name: 'Basic', price: '$49/mo', featuresAr: ['حتى 15 منتجاً طبياً', 'ملف شركة أساسي', 'استقبال طلبات عروض الأسعار'] },
+                    { name: 'Professional', price: '$149/mo', featuresAr: ['حتى 100 منتج طبي', 'تحليلات السوق والزيارات', 'أولوية الظهور في نتائج البحث'] },
+                    { name: 'Enterprise', price: '$399/mo', featuresAr: ['متجر متكامل غير محدود', 'بوابة توظيف المهندسين الطبيين', 'إعلانات ممولة وتقارير متقدمة'] }
+                  ].map((tier, idx) => (
+                    <div key={idx} className={`rounded-2xl p-6 border ${idx === 1 ? 'bg-navy-900 text-white border-teal-400 shadow-xl' : 'bg-white text-navy-900 border-slate-200'}`}>
+                      <div className="text-sm font-extrabold text-teal-500 font-jakarta">{tier.name}</div>
+                      <div className="text-3xl font-extrabold mt-2 font-jakarta">{tier.price}</div>
+                      <ul className="mt-4 space-y-2 text-xs">
+                        {tier.featuresAr.map((f, i) => <li key={i}>✓ {f}</li>)}
+                      </ul>
+                      <button
+                        onClick={() => {
+                          setQuoteSentToast(isAr ? `تم اختيار باقة ${tier.name} بنجاح!` : `Selected ${tier.name} plan!`);
+                          setTimeout(() => setQuoteSentToast(''), 3500);
+                        }}
+                        className={`mt-6 w-full py-2.5 rounded-xl text-xs font-extrabold ${idx === 1 ? 'bg-teal-400 text-navy-950' : 'bg-navy-900 text-white'}`}
+                      >
+                        {isAr ? 'اشترك الآن' : 'Subscribe'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 11. ABOUT MEDNEX --------------------- */}
+            {activePage === 'about' && (
+              <section className="max-w-[1000px] mx-auto px-4 sm:px-6 py-10 space-y-6">
+                <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-5">
+                  <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-extrabold">
+                    {t.tagline}
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900">
+                    {isAr ? 'رؤية منصة MEDNEX للهندسة الطبية الحيوية' : 'About MEDNEX Global Biomedical Ecosystem'}
+                  </h1>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {isAr
+                      ? 'تأسست منصة MEDNEX لتكون البنية التحتية الرقمية الشاملة التي تجمع بين المعرفة الهندسية الموثقة، الذكاء الاصطناعي التخصصي، التدريب الأكاديمي، وسوق العمل الحر للمهندسين الطبيين والشركات المصنعة حول العالم.'
+                      : 'MEDNEX is engineered to unify verified biomedical equipment knowledge, specialized AI diagnostics, structured training, and professional engineering marketplaces in a single international platform.'}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                      <h3 className="font-extrabold text-sm text-navy-900">{isAr ? 'الأمانة العلمية والمعايير' : 'Scientific Integrity'}</h3>
+                      <p className="text-xs text-slate-600 mt-1">
+                        {isAr ? 'الالتزام بالتمييز الواضح بين الإرشادات التعليمية وبين كتيبات الخدمة المعتمدة من الشركات المصنعة.' : 'Strict adherence to distinguishing educational references from OEM service manuals.'}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                      <h3 className="font-extrabold text-sm text-navy-900">{isAr ? 'تمكين المهندس العربي والعالمي' : 'Empowering Engineers'}</h3>
+                      <p className="text-xs text-slate-600 mt-1">
+                        {isAr ? 'مسار متدرج يبدأ من الطالب الجامعي وحتى المهندس الاستشاري المتخصص.' : 'Progressive career pathways from undergraduate students to specialist biomedical consultants.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* --------------------- 12. ROLE-BASED USER & ADMIN DASHBOARD --------------------- */}
+            {activePage === 'dashboard' && (
+              <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+                <div className="bg-navy-900 text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h1 className="text-xl sm:text-2xl font-extrabold">
+                      {isAr ? 'لوحة التحكم الشخصية وإدارة المنظومة' : 'Personalized Role-Based Dashboard'}
+                    </h1>
+                    <p className="text-xs text-slate-300 mt-1">
+                      {isAr ? 'بدّل نوع الحساب لمعاينة صلاحيات الطالب، المهندس، الشركة، الباحث، أو مدير النظام:' : 'Switch account role to preview Student, Engineer, Company, Researcher, or Admin panels:'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'engineer', labelAr: 'مهندس طبي', labelEn: 'Engineer' },
+                      { id: 'student', labelAr: 'طالب', labelEn: 'Student' },
+                      { id: 'company', labelAr: 'شركة', labelEn: 'Company' },
+                      { id: 'admin', labelAr: 'مدير النظام (Admin)', labelEn: 'Admin Panel' }
+                    ].map(r => (
+                      <button
+                        key={r.id}
+                        onClick={() => setUserRole(r.id)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
+                          userRole === r.id ? 'bg-teal-400 text-navy-950' : 'bg-white/10 text-white hover:bg-white/20'
+                        }`}
+                      >
+                        {isAr ? r.labelAr : r.labelEn}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {userRole === 'admin' ? (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+                    <h2 className="text-lg font-extrabold text-navy-900">
+                      {isAr ? 'لوحة الإدارة المركزية (Administration Control Panel)' : 'Central Administration Panel'}
+                    </h2>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div className="text-xs text-slate-500">{isAr ? 'طلبات توثيق المهندسين' : 'Pending Engineer Verifications'}</div>
+                        <div className="text-2xl font-extrabold text-navy-900 mt-1">14</div>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div className="text-xs text-slate-500">{isAr ? 'مراجعات الابتكارات البحثية' : 'R&D Concept Reviews'}</div>
+                        <div className="text-2xl font-extrabold text-teal-600 mt-1">6</div>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div className="text-xs text-slate-500">{isAr ? 'عمولة السوق النشطة' : 'Active Marketplace Commission'}</div>
+                        <div className="text-2xl font-extrabold text-navy-900 mt-1">8.5%</div>
+                      </div>
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div className="text-xs text-slate-500">{isAr ? 'الشركات المشتركة' : 'Subscribed Companies'}</div>
+                        <div className="text-2xl font-extrabold text-emerald-600 mt-1">142</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                      <h3 className="text-base font-extrabold text-navy-900">
+                        {isAr ? 'حجوزات الخدمات الهندسية النشطة' : 'Active Service Bookings'}
+                      </h3>
+                      <div className="space-y-2.5">
+                        {bookingsList.map(bk => (
+                          <div key={bk.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                            <div>
+                              <span className="font-mono font-bold text-teal-700">{bk.id}</span> — <span className="font-extrabold">{bk.engName}</span>
+                              <div className="text-slate-600 mt-0.5">{bk.service} ({bk.date})</div>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">{bk.status}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                      <h3 className="text-base font-extrabold text-navy-900">
+                        {isAr ? 'الشهادات الأكاديمية المكتسبة' : 'Earned Academy Certificates'}
+                      </h3>
+                      <div className="space-y-2.5">
+                        {earnedCerts.map((cert, i) => (
+                          <div key={i} className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 flex items-center justify-between text-xs font-bold text-teal-950">
+                            <span>🎓 {cert}</span>
+                            <span className="text-teal-700">{isAr ? 'موثّقة رقمياً' : 'Verified'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+          </main>
+
+          {/* =================================================================
+              MODALS (ENGINEER BOOKING & EQUIPMENT QUOTATION)
+          ================================================================== */}
+          {bookingModalEng && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-extrabold text-navy-900">
+                    {isAr ? 'حجز خدمة هندسية' : 'Book Engineering Service'}
+                  </h3>
+                  <button onClick={() => setBookingModalEng(null)} className="text-slate-500 font-bold">✕</button>
+                </div>
+                <div className="text-xs font-bold text-teal-700">
+                  {isAr ? bookingModalEng.nameAr : bookingModalEng.nameEn} ({bookingModalEng.hourlyRate})
+                </div>
+                <form onSubmit={handleCreateBooking} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1">{isAr ? 'نوع الخدمة المطلوبة' : 'Service Type'}</label>
+                    <select
+                      value={bookingForm.service}
+                      onChange={(e) => setBookingForm({ ...bookingForm, service: e.target.value })}
+                      className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"
+                    >
+                      {(isAr ? bookingModalEng.servicesAr : bookingModalEng.servicesEn).map((s, idx) => (
+                        <option key={idx} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">{isAr ? 'التاريخ المقترح' : 'Preferred Date'}</label>
+                    <input
+                      type="date"
+                      value={bookingForm.date}
+                      onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
+                      className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"
+                    />
+                  </div>
+                  <button type="submit" className="w-full py-3 rounded-xl bg-navy-900 text-white text-xs font-extrabold">
+                    {isAr ? 'تأكيد إرسال الطلب' : 'Confirm Booking Request'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {quoteProduct && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-extrabold text-navy-900">{isAr ? 'طلب عرض سعر رسمي' : 'Request Official Quote'}</h3>
+                  <button onClick={() => setQuoteProduct(null)} className="text-slate-500 font-bold">✕</button>
+                </div>
+                <p className="text-xs font-bold text-slate-700">{isAr ? quoteProduct.nameAr : quoteProduct.nameEn}</p>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const pName = isAr ? quoteProduct.nameAr : quoteProduct.nameEn;
+                    setQuoteProduct(null);
+                    setQuoteSentToast(isAr ? `تم إرسال طلب عرض السعر إلى المورد بنجاح (${pName})` : `Quotation request sent for ${pName}`);
+                    setTimeout(() => setQuoteSentToast(''), 4000);
+                  }}
+                  className="space-y-3"
+                >
+                  <input type="text" required placeholder={isAr ? 'اسم المستشفى أو المؤسسة' : 'Hospital / Organization Name'} className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                  <input type="number" min="1" defaultValue="1" placeholder={isAr ? 'الكمية المطلوبة' : 'Quantity'} className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                  <button type="submit" className="w-full py-3 rounded-xl bg-teal-600 text-white text-xs font-extrabold">
+                    {isAr ? 'إرسال الطلب للمورد' : 'Send to Supplier'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* =================================================================
+              MOBILE BOTTOM NAVIGATION BAR (APP-LIKE EXPERIENCE ON PHONES)
+          ================================================================== */}
+          <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-950/95 backdrop-blur border-t border-white/15 grid grid-cols-5 text-white text-[10px] font-bold">
+            {[
+              { id: 'home', label: isAr ? 'الرئيسية' : 'Home', icon: '🏠' },
+              { id: 'database', label: isAr ? 'الأجهزة' : 'Devices', icon: '🩺' },
+              { id: 'ai', label: 'MEDNEX AI', icon: '🤖' },
+              { id: 'engineers', label: isAr ? 'المهندسون' : 'Engineers', icon: '👷' },
+              { id: 'academy', label: isAr ? 'الأكاديمية' : 'Academy', icon: '🎓' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActivePage(tab.id)}
+                className={`py-2 flex flex-col items-center justify-center gap-0.5 ${
+                  activePage === tab.id ? 'text-teal-400 bg-white/5' : 'text-slate-300'
+                }`}
+              >
+                <span className="text-sm">{tab.icon}</span>
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          {/* =================================================================
+              PROFESSIONAL FOOTER
+          ================================================================== */}
+          <footer className="bg-navy-950 text-slate-300 border-t border-white/10 py-10 px-4 sm:px-6">
+            <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
+              <div className="space-y-2">
+                <div className="font-jakarta font-extrabold text-lg text-white">MEDNEX</div>
+                <p className="text-teal-300 font-bold">{t.tagline}</p>
+                <p className="text-slate-400 leading-relaxed">
+                  {isAr
+                    ? 'المنظومة العالمية المتكاملة للهندسة الطبية الحيوية، موسوعة الأجهزة الطبية، الذكاء الاصطناعي الهندسي، والتدريب المهني.'
+                    : 'Global Biomedical Engineering Ecosystem combining medical equipment knowledge, AI diagnostics, and professional marketplaces.'}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <div className="font-extrabold text-white">{isAr ? 'الأقسام الرئيسية' : 'Core Modules'}</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button onClick={() => setActivePage('database')} className="text-start hover:text-teal-300">{t.nav.database}</button>
+                  <button onClick={() => setActivePage('ai')} className="text-start hover:text-teal-300">{t.nav.ai}</button>
+                  <button onClick={() => setActivePage('engineers')} className="text-start hover:text-teal-300">{t.nav.engineers}</button>
+                  <button onClick={() => setActivePage('academy')} className="text-start hover:text-teal-300">{t.nav.academy}</button>
+                  <button onClick={() => setActivePage('emerging')} className="text-start hover:text-teal-300">{t.nav.emerging}</button>
+                  <button onClick={() => setActivePage('companies')} className="text-start hover:text-teal-300">{t.nav.companies}</button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="font-extrabold text-white">{isAr ? 'المعايير والسلامة الهندسية' : 'Safety & Standards'}</div>
+                <p className="text-slate-400 leading-relaxed">
+                  IEC 60601-1 • ISO 13485 • ISO/IEC 17025 • ALARA Radiation Safety • MRI Zone IV Compliance.
+                </p>
+                <p className="text-[11px] text-slate-500 pt-2">
+                  © 2026 MEDNEX Biomedical Ecosystem. All Rights Reserved.
+                </p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<MednexApp />);
+  </script>
+</body>
+</html>
